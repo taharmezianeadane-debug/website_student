@@ -1,60 +1,159 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sujets &amp; ressources</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tahar.Math.Academy — Sujets et ressources</title>
+<meta name="description" content="Sujets, corrigés et cours de mathématiques à télécharger.">
+<meta name="theme-color" content="#080b1a">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
+<script>
+try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}
+</script>
 </head>
 <body>
-<header>
-  <h1>📚 Sujets &amp; ressources</h1>
-  <p>Télécharge les sujets de ton cours</p>
-</header>
-<main>
-  <div class="bar">
-    <input id="q" type="search" placeholder="Rechercher un sujet…">
-    <select id="mat"><option value="">Toutes les matières</option></select>
-  </div>
-  <div id="list"><div class="empty">Chargement…</div></div>
-</main>
-<footer><a href="/admin" style="color:inherit">Espace enseignant</a></footer>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="/"><span class="logo">π</span><span>Tahar.Math.Academy<small>Sujets &amp; ressources</small></span></a>
+    <div class="nav-r">
+      <button class="icon-btn" id="theme" type="button" aria-label="Changer de thème">◐</button>
+      <a class="link" href="/admin">Enseignant</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <span class="formula f1">∫ f(x) dx</span><span class="formula f2">e^{iπ} + 1 = 0</span><span class="formula f3">Σ n² = n(n+1)(2n+1)/6</span>
+    <span class="eyebrow"><i></i>Ressources mises à jour en continu</span>
+    <h1>Les maths, <span class="grad">sans chercher</span> ses sujets.</h1>
+    <p>Sujets, corrigés, cours et exercices de ton professeur, à télécharger en un clic.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <main>
+    <div class="panel">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Rechercher un sujet, un niveau…" aria-label="Rechercher" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <div class="toolbar">
+        <div style="display:grid;gap:8px">
+          <div class="chips" id="niveaux" aria-label="Niveau"></div>
+          <div class="chips" id="types" aria-label="Type"></div>
+        </div>
+        <select id="sort" class="sort" aria-label="Trier">
+          <option value="new">Plus récents</option><option value="old">Plus anciens</option><option value="az">A → Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="grid" id="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </main>
+  <footer>© <span id="y"></span> Tahar.Math.Academy · Fait avec π</footer>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtSize = (n) => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : Math.max(1, Math.round(n/1024))+' Ko';
-let items = [];
+const safeUrl = (u) => /^https:\/\//.test(u) ? u : '#';
+const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const isNew = (d) => Date.now() - new Date(d) < 7 * 864e5;
+$('y').textContent = new Date().getFullYear();
 
-function render() {
-  const q = $('q').value.toLowerCase().trim();
-  const m = $('mat').value;
-  const rows = items.filter((i) =>
-    (!m || i.matiere === m) &&
-    (!q || (i.title + ' ' + i.matiere + ' ' + i.niveau).toLowerCase().includes(q)));
-  $('list').innerHTML = rows.length ? rows.map((i) => `
-    <div class="card">
-      <div>
-        <h3>${esc(i.title)}</h3>
-        <div class="tags">
-          ${i.matiere ? `<span class="tag">${esc(i.matiere)}</span>` : ''}
-          ${i.niveau ? `<span class="tag">${esc(i.niveau)}</span>` : ''}
-          <span>${i.ext.toUpperCase()} · ${fmtSize(i.size)} · ${new Date(i.date).toLocaleDateString('fr-FR')}</span>
-        </div>
-      </div>
-      <a class="dl" href="${esc(i.url)}?download=1" download>Télécharger</a>
-    </div>`).join('') : '<div class="empty">Aucun sujet pour le moment.</div>';
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch {}
+};
+addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
+});
+
+let items = [], niveau = '', type = '';
+
+function chips(el, values, current, setter, allLabel) {
+  if (values.length < 2) { el.innerHTML = ''; return; }
+  el.innerHTML = [''].concat(values).map((v) =>
+    `<button type="button" class="chip" aria-pressed="${v === current}" data-v="${esc(v)}">${esc(v || allLabel)}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('.chip'); if (b) { setter(b.dataset.v); render(); } };
 }
 
-fetch('/api/sujets').then((r) => r.json()).then((d) => {
-  items = Array.isArray(d) ? d : [];
-  [...new Set(items.map((i) => i.matiere).filter(Boolean))].sort().forEach((m) => {
-    $('mat').insertAdjacentHTML('beforeend', `<option>${esc(m)}</option>`);
-  });
-  render();
-}).catch(() => { $('list').innerHTML = '<div class="empty">Impossible de charger les sujets.</div>'; });
+async function share(i) {
+  const url = i.url;
+  try {
+    if (navigator.share) await navigator.share({ title: i.title, url });
+    else { await navigator.clipboard.writeText(url); alert('Lien copié ✔'); }
+  } catch {}
+}
 
+function render() {
+  const q = norm($('q').value.trim());
+  let rows = items.filter((i) =>
+    (!niveau || i.niveau === niveau) && (!type || i.type === type) &&
+    (!q || q.split(/\s+/).every((w) => norm(`${i.title} ${i.niveau} ${i.type}`).includes(w))));
+  const s = $('sort').value;
+  rows.sort((a, b) => s === 'az' ? a.title.localeCompare(b.title, 'fr')
+    : s === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+
+  chips($('niveaux'), [...new Set(items.map((i) => i.niveau).filter(Boolean))].sort(), niveau, (v) => niveau = v, 'Tous niveaux');
+  chips($('types'), [...new Set(items.map((i) => i.type).filter(Boolean))].sort(), type, (v) => type = v, 'Tous types');
+  $('count').textContent = items.length ? `${rows.length} document${rows.length > 1 ? 's' : ''}` : '';
+
+  $('list').innerHTML = rows.length ? rows.map((i, n) => `
+    <article class="card" style="animation-delay:${Math.min(n, 8) * 50}ms">
+      <div class="card-top">
+        <div class="file ${esc(i.ext)}">${esc(i.ext).toUpperCase()}</div>
+        <div class="info">
+          <h3>${esc(i.title)}</h3>
+          <div class="meta">
+            ${isNew(i.date) ? '<span class="new">NOUVEAU</span>' : ''}
+            ${i.type ? `<span class="tag">${esc(i.type)}</span>` : ''}
+            ${i.niveau ? `<span>${esc(i.niveau)}</span>` : ''}
+            <span>${fmtSize(i.size)} · ${new Date(i.date).toLocaleDateString('fr-FR')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="${esc(safeUrl(i.url))}?download=1" download>↓ Télécharger</a>
+        <button class="btn ghost sq" type="button" data-share="${esc(i.id)}" aria-label="Partager">⤴</button>
+      </div>
+    </article>`).join('')
+    : `<div class="state"><span class="big">${items.length ? '🔍' : '📭'}</span>${items.length ? 'Aucun résultat. Essaie d’autres mots.' : 'Aucun document publié pour le moment.'}</div>`;
+}
+
+function stats() {
+  if (!items.length) { $('stats').innerHTML = ''; return; }
+  const last = new Date(items[0].date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const lv = new Set(items.map((i) => i.niveau).filter(Boolean)).size;
+  $('stats').innerHTML = `
+    <div class="stat"><b>${items.length}</b><span>documents</span></div>
+    ${lv ? `<div class="stat"><b>${lv}</b><span>niveau${lv > 1 ? 'x' : ''}</span></div>` : ''}
+    <div class="stat"><b>${last}</b><span>dernière mise à jour</span></div>`;
+}
+
+$('list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-share]');
+  if (b) share(items.find((i) => i.id === b.dataset.share));
+});
+
+async function load() {
+  try {
+    const r = await fetch('/api/sujets');
+    if (!r.ok) throw 0;
+    items = await r.json();
+    stats(); render();
+  } catch {
+    $('list').innerHTML = '<div class="state"><span class="big">⚠️</span>Impossible de charger les documents.<br><br><button class="btn ghost" onclick="load()">Réessayer</button></div>';
+  }
+}
 $('q').addEventListener('input', render);
-$('mat').addEventListener('change', render);
+$('sort').addEventListener('change', render);
+load();
 </script>
 </body>
 </html>

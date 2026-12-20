@@ -1,0 +1,9 @@
+{
+  "name": "Tahar.Math.Academy",
+  "short_name": "Math Academy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1e2a78",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

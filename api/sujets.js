@@ -1,13 +1,17 @@
 const { readIndex } = require('./_lib');
 
-// Liste publique des sujets (lecture seule)
+// Liste publique (lecture seule)
 module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const items = await readIndex();
-    items.sort((a, b) => b.date.localeCompare(a.date));
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json(items);
+    items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    res.status(200).json(
+      items.map(({ id, title, niveau, type, ext, size, url, date }) => ({
+        id, title, niveau, type, ext, size, url, date,
+      }))
+    );
   } catch (e) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: 'Service momentanément indisponible.' });
   }
 };

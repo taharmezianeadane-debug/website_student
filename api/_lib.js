@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { list, put } = require('@vercel/blob');
 
 const INDEX = 'index.json';
@@ -7,8 +8,9 @@ async function readIndex() {
   const b = blobs.find((x) => x.pathname === INDEX);
   if (!b) return [];
   const r = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) return [];
-  return r.json();
+  if (!r.ok) throw new Error('Lecture de la liste impossible.');
+  const data = await r.json();
+  return Array.isArray(data) ? data : [];
 }
 
 async function writeIndex(items) {
@@ -21,9 +23,14 @@ async function writeIndex(items) {
   });
 }
 
+// Comparaison à temps constant du mot de passe
 function isAdmin(req) {
-  const pwd = process.env.ADMIN_PASSWORD;
-  return Boolean(pwd) && req.headers['x-admin-password'] === pwd;
+  const expected = process.env.ADMIN_PASSWORD;
+  const given = req.headers['x-admin-password'];
+  if (!expected || typeof given !== 'string') return false;
+  const a = crypto.createHash('sha256').update(given).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
 }
 
 function readBody(req, limit = 4.4 * 1024 * 1024) {

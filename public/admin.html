@@ -1,94 +1,137 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Espace enseignant</title>
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espace enseignant — Tahar.Math.Academy</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1e2a78">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header>
-  <h1>🔐 Espace enseignant</h1>
-  <p>Ajoute ou supprime des sujets</p>
-</header>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div></div>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="/"><span class="logo">π</span><span>Tahar.Math.Academy<small>Espace enseignant</small></span></a>
+    <div class="nav-r"><a class="link" href="/">← Voir le site</a></div>
+  </nav>
+  <section class="hero" style="padding-bottom:10px">
+    <span class="eyebrow"><i></i>Espace privé</span>
+    <h1 style="font-size:clamp(1.8rem,6vw,2.8rem)">Gérer les <span class="grad">documents</span></h1>
+  </section>
 <main>
   <form id="login" class="panel">
-    <input id="pwd" type="password" placeholder="Mot de passe" required autocomplete="current-password">
-    <button>Se connecter</button>
-    <div id="lmsg" class="msg err"></div>
+    <label>Mot de passe
+      <input id="pwd" type="password" required autocomplete="current-password">
+    </label>
+    <button class="btn" id="lbtn">Se connecter</button>
+    <div id="lmsg" class="msg err" role="alert"></div>
   </form>
 
   <div id="app" hidden>
     <form id="add" class="panel">
-      <input id="title" placeholder="Titre (ex : Examen BDD avancées – Session 1)" required>
-      <input id="matiere" placeholder="Matière (ex : Bases de données)">
-      <input id="niveau" placeholder="Niveau (ex : M1 IA)">
-      <input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg">
-      <button id="send">Publier le sujet</button>
-      <div id="amsg" class="msg"></div>
+      <label>Titre
+        <input id="title" required maxlength="150" placeholder="Ex : Devoir n°2 — Fonctions">
+      </label>
+      <div class="row">
+        <label>Niveau
+          <input id="niveau" maxlength="60" list="niveaux" placeholder="Ex : 3AS, Terminale…">
+          <datalist id="niveaux"><option>1AS</option><option>2AS</option><option>3AS</option><option>Terminale</option><option>L1</option><option>L2</option></datalist>
+        </label>
+        <label>Type
+          <select id="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option><option>Autre</option></select>
+        </label>
+      </div>
+      <label>Fichier (PDF, Word, PowerPoint, ZIP, image — 4 Mo max)
+        <input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg">
+      </label>
+      <div class="bar" id="bar" hidden><i id="barfill"></i></div>
+      <button class="btn" id="send">Publier</button>
+      <div id="amsg" class="msg" role="status"></div>
     </form>
-    <h2>Sujets publiés</h2>
-    <div id="list"></div>
-    <p><a href="/">← Voir le site élèves</a> · <a href="#" id="logout">Déconnexion</a></p>
+
+    <h2>Documents publiés</h2>
+    <div id="list" class="admin-list"></div>
+    <p style="text-align:center"><button class="btn ghost" id="logout" type="button">Se déconnecter</button></p>
   </div>
 </main>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pwd = sessionStorage.getItem('adm') || '';
 const H = () => ({ 'x-admin-password': pwd });
+const say = (el, text, cls = '') => { el.className = 'msg ' + cls; el.textContent = text; };
 
 async function check() {
-  const r = await fetch('/api/admin', { headers: H() });
-  return r.ok;
+  try { return (await fetch('/api/admin', { headers: H() })).ok; } catch { return false; }
 }
+
 async function load() {
-  const items = await (await fetch('/api/sujets')).json();
-  $('list').innerHTML = items.length ? items.map((i) => `
-    <div class="card">
-      <div><h3>${esc(i.title)}</h3>
-        <div class="tags">${i.matiere ? `<span class="tag">${esc(i.matiere)}</span>` : ''}${i.niveau ? `<span class="tag">${esc(i.niveau)}</span>` : ''}<span>${i.ext.toUpperCase()}</span></div>
-      </div>
-      <button class="danger" data-id="${esc(i.id)}">Supprimer</button>
-    </div>`).join('') : '<div class="empty">Aucun sujet.</div>';
+  try {
+    const r = await fetch('/api/sujets');
+    const items = await r.json();
+    $('list').innerHTML = items.length ? items.map((i) => `
+      <article class="card">
+        <div class="file ${esc(i.ext)}">${esc(i.ext).toUpperCase()}</div>
+        <div class="info"><h3 style="margin:0 0 6px">${esc(i.title)}</h3>
+          <div class="meta">${i.type ? `<span class="tag">${esc(i.type)}</span>` : ''}${i.niveau ? `<span>${esc(i.niveau)}</span>` : ''}</div>
+        </div>
+        <button class="btn danger" data-id="${esc(i.id)}" data-t="${esc(i.title)}">Supprimer</button>
+      </article>`).join('') : '<div class="state">Aucun document publié.</div>';
+  } catch { $('list').innerHTML = '<div class="state">Chargement impossible.</div>'; }
 }
-async function enter() {
-  $('login').hidden = true; $('app').hidden = false; await load();
-}
+
+async function enter() { $('login').hidden = true; $('app').hidden = false; await load(); }
 
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault();
+  $('lbtn').disabled = true; say($('lmsg'), '');
   pwd = $('pwd').value;
   if (await check()) { sessionStorage.setItem('adm', pwd); enter(); }
-  else $('lmsg').textContent = 'Mot de passe incorrect.';
+  else say($('lmsg'), 'Mot de passe incorrect (ou ADMIN_PASSWORD non configuré).', 'err');
+  $('lbtn').disabled = false;
 });
 
-$('add').addEventListener('submit', async (e) => {
+$('add').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = $('file').files[0];
   const msg = $('amsg');
-  if (f.size > 4.4 * 1024 * 1024) { msg.className = 'msg err'; msg.textContent = 'Fichier trop gros (max 4 Mo).'; return; }
-  $('send').disabled = true; msg.className = 'msg'; msg.textContent = 'Envoi…';
-  const p = new URLSearchParams({ title: $('title').value, matiere: $('matiere').value, niveau: $('niveau').value, filename: f.name });
-  try {
-    const r = await fetch('/api/admin?' + p, { method: 'POST', headers: H(), body: f });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    msg.className = 'msg ok'; msg.textContent = 'Sujet publié ✔';
-    $('add').reset(); await load();
-  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
-  $('send').disabled = false;
+  if (!f) return;
+  if (f.size > 4.4 * 1024 * 1024) return say(msg, 'Fichier trop gros (4 Mo maximum).', 'err');
+
+  const p = new URLSearchParams({ title: $('title').value.trim(), niveau: $('niveau').value.trim(), type: $('type').value, filename: f.name });
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/admin?' + p);
+  xhr.setRequestHeader('x-admin-password', pwd);
+  $('send').disabled = true; $('bar').hidden = false; $('barfill').style.width = '0';
+  say(msg, 'Envoi en cours…');
+  xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) $('barfill').style.width = (ev.loaded / ev.total * 100) + '%'; };
+  xhr.onload = () => {
+    $('send').disabled = false; $('bar').hidden = true;
+    let d = {}; try { d = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 201) { say(msg, 'Document publié ✔', 'ok'); $('add').reset(); load(); }
+    else say(msg, d.error || 'Échec de la publication.', 'err');
+  };
+  xhr.onerror = () => { $('send').disabled = false; $('bar').hidden = true; say(msg, 'Connexion impossible. Réessaie.', 'err'); };
+  xhr.send(f);
 });
 
 $('list').addEventListener('click', async (e) => {
-  const id = e.target.dataset.id;
-  if (!id || !confirm('Supprimer ce sujet ?')) return;
-  await fetch('/api/admin?id=' + encodeURIComponent(id), { method: 'DELETE', headers: H() });
+  const b = e.target.closest('button[data-id]');
+  if (!b || !confirm(`Supprimer « ${b.dataset.t} » ?`)) return;
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/admin?id=' + encodeURIComponent(b.dataset.id), { method: 'DELETE', headers: H() });
+    if (!r.ok) throw 0;
+  } catch { alert('Suppression impossible.'); }
   load();
 });
-$('logout').addEventListener('click', (e) => { e.preventDefault(); sessionStorage.removeItem('adm'); location.reload(); });
 
+$('logout').addEventListener('click', () => { sessionStorage.removeItem('adm'); location.reload(); });
 if (pwd) check().then((ok) => ok ? enter() : sessionStorage.removeItem('adm'));
 </script>
 </body>

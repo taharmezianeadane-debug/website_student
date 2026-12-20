@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
 
   if (!isAdmin(req)) {
+    await new Promise((r) => setTimeout(r, 600)); // ralentit les tentatives
     return res.status(401).json({ error: 'Mot de passe incorrect.' });
   }
 
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       const q = req.query;
       const title = String(q.title || '').trim().slice(0, 150);
-      const matiere = String(q.matiere || '').trim().slice(0, 60);
+      const type = String(q.type || 'Sujet').trim().slice(0, 40);
       const niveau = String(q.niveau || '').trim().slice(0, 60);
       const filename = String(q.filename || '').trim();
       const ext = filename.split('.').pop().toLowerCase();
@@ -60,7 +61,7 @@ module.exports = async (req, res) => {
       items.push({
         id,
         title,
-        matiere,
+        type,
         niveau,
         ext,
         size: body.length,
@@ -74,7 +75,7 @@ module.exports = async (req, res) => {
 
     // Suppression
     if (req.method === 'DELETE') {
-      const id = String(req.query.id || '');
+      const id = String(req.query.id || '').replace(/[^a-z0-9]/gi, '');
       const items = await readIndex();
       const item = items.find((i) => i.id === id);
       if (!item) return res.status(404).json({ error: 'Introuvable.' });
