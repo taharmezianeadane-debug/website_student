@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sujets &amp; ressources</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>📚 Sujets &amp; ressources</h1>
+  <p>Télécharge les sujets de ton cours</p>
+</header>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Rechercher un sujet…">
+    <select id="mat"><option value="">Toutes les matières</option></select>
+  </div>
+  <div id="list"><div class="empty">Chargement…</div></div>
+</main>
+<footer><a href="/admin" style="color:inherit">Espace enseignant</a></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize = (n) => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : Math.max(1, Math.round(n/1024))+' Ko';
+let items = [];
+
+function render() {
+  const q = $('q').value.toLowerCase().trim();
+  const m = $('mat').value;
+  const rows = items.filter((i) =>
+    (!m || i.matiere === m) &&
+    (!q || (i.title + ' ' + i.matiere + ' ' + i.niveau).toLowerCase().includes(q)));
+  $('list').innerHTML = rows.length ? rows.map((i) => `
+    <div class="card">
+      <div>
+        <h3>${esc(i.title)}</h3>
+        <div class="tags">
+          ${i.matiere ? `<span class="tag">${esc(i.matiere)}</span>` : ''}
+          ${i.niveau ? `<span class="tag">${esc(i.niveau)}</span>` : ''}
+          <span>${i.ext.toUpperCase()} · ${fmtSize(i.size)} · ${new Date(i.date).toLocaleDateString('fr-FR')}</span>
+        </div>
+      </div>
+      <a class="dl" href="${esc(i.url)}?download=1" download>Télécharger</a>
+    </div>`).join('') : '<div class="empty">Aucun sujet pour le moment.</div>';
+}
+
+fetch('/api/sujets').then((r) => r.json()).then((d) => {
+  items = Array.isArray(d) ? d : [];
+  [...new Set(items.map((i) => i.matiere).filter(Boolean))].sort().forEach((m) => {
+    $('mat').insertAdjacentHTML('beforeend', `<option>${esc(m)}</option>`);
+  });
+  render();
+}).catch(() => { $('list').innerHTML = '<div class="empty">Impossible de charger les sujets.</div>'; });
+
+$('q').addEventListener('input', render);
+$('mat').addEventListener('change', render);
+</script>
+</body>
+</html>

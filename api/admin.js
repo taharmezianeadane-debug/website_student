@@ -1,0 +1,90 @@
+const { put, del } = require('@vercel/blob');
+const { readIndex, writeIndex, isAdmin, readBody } = require('./_lib');
+
+const ALLOWED = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  zip: 'application/zip',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+const slug = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'fichier';
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: 'Mot de passe incorrect.' });
+  }
+
+  try {
+    // Vérification du mot de passe
+    if (req.method === 'GET') return res.status(200).json({ ok: true });
+
+    // Ajout d'un sujet
+    if (req.method === 'POST') {
+      const q = req.query;
+      const title = String(q.title || '').trim().slice(0, 150);
+      const matiere = String(q.matiere || '').trim().slice(0, 60);
+      const niveau = String(q.niveau || '').trim().slice(0, 60);
+      const filename = String(q.filename || '').trim();
+      const ext = filename.split('.').pop().toLowerCase();
+
+      if (!title) return res.status(400).json({ error: 'Titre obligatoire.' });
+      if (!ALLOWED[ext]) {
+        return res.status(400).json({ error: 'Format non autorisé (PDF, Word, PowerPoint, ZIP, image).' });
+      }
+
+      const body = await readBody(req);
+      if (!body.length) return res.status(400).json({ error: 'Fichier vide.' });
+
+      const id = Date.now().toString(36);
+      const blob = await put(`sujets/${id}-${slug(filename)}`, body, {
+        access: 'public',
+        addRandomSuffix: false,
+        contentType: ALLOWED[ext],
+      });
+
+      const items = await readIndex();
+      items.push({
+        id,
+        title,
+        matiere,
+        niveau,
+        ext,
+        size: body.length,
+        url: blob.url,
+        pathname: blob.pathname,
+        date: new Date().toISOString(),
+      });
+      await writeIndex(items);
+      return res.status(201).json({ ok: true });
+    }
+
+    // Suppression
+    if (req.method === 'DELETE') {
+      const id = String(req.query.id || '');
+      const items = await readIndex();
+      const item = items.find((i) => i.id === id);
+      if (!item) return res.status(404).json({ error: 'Introuvable.' });
+      await del(item.url);
+      await writeIndex(items.filter((i) => i.id !== id));
+      return res.status(200).json({ ok: true });
+    }
+
+    res.status(405).json({ error: 'Méthode non autorisée.' });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
+};
