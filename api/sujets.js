@@ -7,8 +7,8 @@ module.exports = async (req, res) => {
     const items = await readIndex();
     items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     res.status(200).json(
-      items.map(({ id, title, niveau, type, ext, size, url, date }) => ({
-        id, title, niveau, type, ext, size, url, date,
+      items.map(({ id, title, niveau, domaine, type, ext, size, url, date }) => ({
+        id, title, niveau, domaine, type, ext, size, url, date,
       }))
     );
   } catch (e) {

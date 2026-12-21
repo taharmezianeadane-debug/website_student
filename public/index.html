@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,7 +10,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
 <script>
-try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}
+try{var t=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t}catch(e){}
 </script>
 </head>
 <body>
@@ -18,7 +18,7 @@ try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: lig
 
 <div class="wrap">
   <nav class="nav">
-    <a class="brand" href="/"><span class="logo">π</span><span>Tahar.Math.Academy<small>Sujets &amp; ressources</small></span></a>
+    <a class="brand" href="/"><span class="logo"><img src="/icon.svg" alt="Logo"></span><span>Tahar.Math.Academy<small>Sujets &amp; ressources</small></span></a>
     <div class="nav-r">
       <button class="icon-btn" id="theme" type="button" aria-label="Changer de thème">◐</button>
       <a class="link" href="/admin">Enseignant</a>
@@ -26,14 +26,14 @@ try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: lig
   </nav>
 
   <section class="hero">
-    <span class="formula f1">∫ f(x) dx</span><span class="formula f2">e^{iπ} + 1 = 0</span><span class="formula f3">Σ n² = n(n+1)(2n+1)/6</span>
     <span class="eyebrow"><i></i>Ressources mises à jour en continu</span>
-    <h1>Les maths, <span class="grad">sans chercher</span> ses sujets.</h1>
-    <p>Sujets, corrigés, cours et exercices de ton professeur, à télécharger en un clic.</p>
+    <h1>Ressources <span class="grad">académiques</span> de mathématiques</h1>
+    <p>Sujets, corrigés, cours et exercices de votre professeur, classés par niveau et par domaine.</p>
     <div class="stats" id="stats"></div>
   </section>
 
   <main>
+    <section id="annonces"></section>
     <div class="panel">
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -43,6 +43,7 @@ try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: lig
       <div class="toolbar">
         <div style="display:grid;gap:8px">
           <div class="chips" id="niveaux" aria-label="Niveau"></div>
+          <div class="chips" id="domaines" aria-label="Domaine"></div>
           <div class="chips" id="types" aria-label="Type"></div>
         </div>
         <select id="sort" class="sort" aria-label="Trier">
@@ -50,6 +51,7 @@ try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: lig
         </select>
       </div>
     </div>
+    <p><button class="btn ghost" id="shared" type="button" hidden>⤴ Partager ce domaine</button></p>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="grid" id="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
   </main>
@@ -74,7 +76,8 @@ addEventListener('keydown', (e) => {
   if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
 });
 
-let items = [], niveau = '', type = '';
+let items = [], niveau = '', type = '', domaine = new URLSearchParams(location.search).get('domaine') || '';
+let cfg = { niveaux: [], domaines: [], annonces: [] };
 
 function chips(el, values, current, setter, allLabel) {
   if (values.length < 2) { el.innerHTML = ''; return; }
@@ -94,13 +97,17 @@ async function share(i) {
 function render() {
   const q = norm($('q').value.trim());
   let rows = items.filter((i) =>
-    (!niveau || i.niveau === niveau) && (!type || i.type === type) &&
-    (!q || q.split(/\s+/).every((w) => norm(`${i.title} ${i.niveau} ${i.type}`).includes(w))));
+    (!niveau || i.niveau === niveau) && (!type || i.type === type) && (!domaine || i.domaine === domaine) &&
+    (!q || q.split(/\s+/).every((w) => norm(`${i.title} ${i.niveau} ${i.domaine || ''} ${i.type}`).includes(w))));
   const s = $('sort').value;
   rows.sort((a, b) => s === 'az' ? a.title.localeCompare(b.title, 'fr')
     : s === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
 
-  chips($('niveaux'), [...new Set(items.map((i) => i.niveau).filter(Boolean))].sort(), niveau, (v) => niveau = v, 'Tous niveaux');
+  chips($('niveaux'), [...new Set([...cfg.niveaux, ...items.map((i) => i.niveau)].filter(Boolean))], niveau, (v) => niveau = v, 'Tous niveaux');
+  chips($('domaines'), [...new Set([...cfg.domaines, ...items.map((i) => i.domaine)].filter(Boolean))], domaine, (v) => domaine = v, 'Tous domaines');
+  $('shared').hidden = !domaine;
+  $('annonces').innerHTML = cfg.annonces.filter((a) => !domaine || !a.domaine || a.domaine === domaine).slice(0, 5).map((a) =>
+    `<article class="ann"><small>${new Date(a.date).toLocaleDateString('fr-FR')} · ${esc(a.domaine || 'Général')}</small><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article>`).join('');
   chips($('types'), [...new Set(items.map((i) => i.type).filter(Boolean))].sort(), type, (v) => type = v, 'Tous types');
   $('count').textContent = items.length ? `${rows.length} document${rows.length > 1 ? 's' : ''}` : '';
 
@@ -114,6 +121,7 @@ function render() {
             ${isNew(i.date) ? '<span class="new">NOUVEAU</span>' : ''}
             ${i.type ? `<span class="tag">${esc(i.type)}</span>` : ''}
             ${i.niveau ? `<span>${esc(i.niveau)}</span>` : ''}
+            ${i.domaine ? `<span>${esc(i.domaine)}</span>` : ''}
             <span>${fmtSize(i.size)} · ${new Date(i.date).toLocaleDateString('fr-FR')}</span>
           </div>
         </div>
@@ -146,11 +154,13 @@ async function load() {
     const r = await fetch('/api/sujets');
     if (!r.ok) throw 0;
     items = await r.json();
+    try { const c = await fetch('/api/config'); if (c.ok) cfg = await c.json(); } catch {}
     stats(); render();
   } catch {
     $('list').innerHTML = '<div class="state"><span class="big">⚠️</span>Impossible de charger les documents.<br><br><button class="btn ghost" onclick="load()">Réessayer</button></div>';
   }
 }
+$('shared').onclick = () => share({ title: domaine, url: location.origin + '/?domaine=' + encodeURIComponent(domaine) });
 $('q').addEventListener('input', render);
 $('sort').addEventListener('change', render);
 load();

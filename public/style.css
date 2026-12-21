@@ -127,3 +127,19 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:34px 0 40px
 main{padding-bottom:10px}
 @media(max-width:560px){.row{grid-template-columns:1fr}.admin-list .card{flex-wrap:wrap}.admin-list .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Style académique */
+:root{--bg:#0d1526;--bg2:#14233f;--surface:#152038;--surface-solid:#152038;--brand:#d3b56a;--brand-2:#b8964a;--accent:#d3b56a;--gold:#d3b56a;--on-brand:#14233f;--radius:10px;--glow:0 8px 24px -16px #000}
+:root[data-theme=light]{--bg:#f7f5ef;--bg2:#eeeadd;--surface:#fff;--surface-solid:#fff;--ink:#14233f;--muted:#5d6478;--line:#e2ddcf;--brand:#14233f;--brand-2:#14233f;--accent:#8a6d2c;--gold:#a8853b;--on-brand:#fff;--glow:0 8px 24px -16px rgba(20,35,63,.4)}
+h1,h2,h3,.brand{font-family:Georgia,"Times New Roman",serif}
+.blob,.formula{display:none}
+.grad{background:none;color:var(--accent);-webkit-text-fill-color:currentColor}
+.logo{background:#fff;color:#14233f;border:2px solid var(--gold);border-radius:50%;box-shadow:none;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
+.card,.panel{border-top:3px solid var(--gold)}
+.ann{margin-bottom:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--radius);overflow-wrap:anywhere}
+.ann h3{margin:0 0 4px}.ann small{color:var(--muted)}.ann p{margin:8px 0 0;white-space:pre-line}
+.dash{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:16px}
+.hb{display:grid;grid-template-columns:100px 1fr 30px;gap:8px;align-items:center;margin:6px 0;font-size:.85rem}
+.hb i{display:block;height:9px;background:var(--gold);border-radius:4px}
+textarea{width:100%;font:inherit;padding:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px}

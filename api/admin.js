@@ -39,6 +39,7 @@ module.exports = async (req, res) => {
       const title = String(q.title || '').trim().slice(0, 150);
       const type = String(q.type || 'Sujet').trim().slice(0, 40);
       const niveau = String(q.niveau || '').trim().slice(0, 60);
+      const domaine = String(q.domaine || '').trim().slice(0, 60);
       const filename = String(q.filename || '').trim();
       const ext = filename.split('.').pop().toLowerCase();
 
@@ -63,6 +64,7 @@ module.exports = async (req, res) => {
         title,
         type,
         niveau,
+        domaine,
         ext,
         size: body.length,
         url: blob.url,

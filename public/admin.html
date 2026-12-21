@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,18 +8,18 @@
 <meta name="theme-color" content="#1e2a78">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
-<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div></div>
 <div class="wrap">
   <nav class="nav">
-    <a class="brand" href="/"><span class="logo">π</span><span>Tahar.Math.Academy<small>Espace enseignant</small></span></a>
+    <a class="brand" href="/"><span class="logo"><img src="/icon.svg" alt="Logo"></span><span>Tahar.Math.Academy<small>Espace enseignant</small></span></a>
     <div class="nav-r"><a class="link" href="/">← Voir le site</a></div>
   </nav>
   <section class="hero" style="padding-bottom:10px">
     <span class="eyebrow"><i></i>Espace privé</span>
-    <h1 style="font-size:clamp(1.8rem,6vw,2.8rem)">Gérer les <span class="grad">documents</span></h1>
+    <h1 style="font-size:clamp(1.8rem,6vw,2.8rem)">Tableau de <span class="grad">bord</span></h1>
   </section>
 <main>
   <form id="login" class="panel">
@@ -31,19 +31,20 @@
   </form>
 
   <div id="app" hidden>
+    <div class="dash" id="dash"></div>
     <form id="add" class="panel">
       <label>Titre
         <input id="title" required maxlength="150" placeholder="Ex : Devoir n°2 — Fonctions">
       </label>
       <div class="row">
         <label>Niveau
-          <input id="niveau" maxlength="60" list="niveaux" placeholder="Ex : 3AS, Terminale…">
-          <datalist id="niveaux"><option>1AS</option><option>2AS</option><option>3AS</option><option>Terminale</option><option>L1</option><option>L2</option></datalist>
+          <select id="niveau"></select>
         </label>
         <label>Type
           <select id="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option><option>Autre</option></select>
         </label>
       </div>
+      <label>Domaine<select id="domaine"></select></label>
       <label>Fichier (PDF, Word, PowerPoint, ZIP, image — 4 Mo max)
         <input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg">
       </label>
@@ -51,6 +52,14 @@
       <button class="btn" id="send">Publier</button>
       <div id="amsg" class="msg" role="status"></div>
     </form>
+
+    <h2>Niveaux et domaines</h2>
+    <form class="panel" data-kind="niveaux"><label>Nouveau niveau<input name="value" required maxlength="60"></label><button class="btn">Ajouter le niveau</button></form>
+    <form class="panel" data-kind="domaines"><label>Nouveau domaine<input name="value" required maxlength="60"></label><button class="btn">Ajouter le domaine</button></form>
+    <div class="chips" id="tags"></div>
+    <h2>Annonces</h2>
+    <form class="panel" data-kind="annonces"><label>Titre<input name="title" required maxlength="150"></label><label>Domaine<select name="domaine" id="adom"></select></label><label>Message<textarea name="body" required rows="3" maxlength="2000"></textarea></label><button class="btn">Publier l’annonce</button></form>
+    <div id="alist"></div>
 
     <h2>Documents publiés</h2>
     <div id="list" class="admin-list"></div>
@@ -74,6 +83,8 @@ async function load() {
   try {
     const r = await fetch('/api/sujets');
     const items = await r.json();
+    const c = await (await fetch('/api/config')).json();
+    dashboard(items, c);
     $('list').innerHTML = items.length ? items.map((i) => `
       <article class="card">
         <div class="file ${esc(i.ext)}">${esc(i.ext).toUpperCase()}</div>
@@ -84,6 +95,37 @@ async function load() {
       </article>`).join('') : '<div class="state">Aucun document publié.</div>';
   } catch { $('list').innerHTML = '<div class="state">Chargement impossible.</div>'; }
 }
+
+function dashboard(items, c) {
+  const opt = (a, first) => (first ? `<option value="">${first}</option>` : '') + a.map((v) => `<option>${esc(v)}</option>`).join('');
+  for (const [id, a, first] of [['niveau', c.niveaux], ['domaine', c.domaines], ['adom', c.domaines, 'Général']]) {
+    const el = $(id), v = el.value; el.innerHTML = opt(a, first); if (v) el.value = v;
+  }
+  const stats = (title, names, key) => {
+    const n = names.map((v) => items.filter((i) => i[key] === v).length), max = Math.max(1, ...n);
+    return `<div class="panel"><h3>${title}</h3>${names.map((v, k) => `<div class="hb"><span>${esc(v)}</span><div><i style="width:${n[k] / max * 100}%"></i></div><b>${n[k]}</b></div>`).join('')}</div>`;
+  };
+  $('dash').innerHTML = `<div class="panel"><h3>Vue d’ensemble</h3>${[['Documents', items.length], ['Niveaux', c.niveaux.length], ['Domaines', c.domaines.length], ['Annonces', c.annonces.length]].map(([a, v]) => `<p>${a} : <b>${v}</b></p>`).join('')}</div>`
+    + stats('Par niveau', c.niveaux, 'niveau') + stats('Par domaine', c.domaines, 'domaine') + stats('Par type', [...new Set(items.map((i) => i.type))], 'type');
+  $('tags').innerHTML = ['niveaux', 'domaines'].flatMap((k) => c[k].map((v) => `<button type="button" class="chip" data-kind="${k}" data-del="${esc(v)}">${esc(v)} ✕</button>`)).join('');
+  $('alist').innerHTML = c.annonces.map((a) => `<article class="ann"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><button type="button" class="btn danger" data-kind="annonces" data-del="${esc(a.id)}">Supprimer</button></article>`).join('');
+}
+
+async function config(body) {
+  const r = await fetch('/api/config', { method: 'POST', headers: { ...H(), 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { alert((await r.json().catch(() => ({}))).error || 'Échec.'); return false; }
+  await load(); return true;
+}
+$('app').addEventListener('submit', async (e) => {
+  const f = e.target.closest('form[data-kind]');
+  if (!f) return;
+  e.preventDefault();
+  if (await config({ kind: f.dataset.kind, ...Object.fromEntries(new FormData(f)) })) f.reset();
+});
+$('app').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]');
+  if (b && confirm('Supprimer ? Les documents publiés sont conservés.')) config({ action: 'del', kind: b.dataset.kind, value: b.dataset.del });
+});
 
 async function enter() { $('login').hidden = true; $('app').hidden = false; await load(); }
 
@@ -103,7 +145,7 @@ $('add').addEventListener('submit', (e) => {
   if (!f) return;
   if (f.size > 4.4 * 1024 * 1024) return say(msg, 'Fichier trop gros (4 Mo maximum).', 'err');
 
-  const p = new URLSearchParams({ title: $('title').value.trim(), niveau: $('niveau').value.trim(), type: $('type').value, filename: f.name });
+  const p = new URLSearchParams({ title: $('title').value.trim(), niveau: $('niveau').value.trim(), type: $('type').value, domaine: $('domaine').value, filename: f.name });
   const xhr = new XMLHttpRequest();
   xhr.open('POST', '/api/admin?' + p);
   xhr.setRequestHeader('x-admin-password', pwd);
