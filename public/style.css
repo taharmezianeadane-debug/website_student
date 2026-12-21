@@ -84,3 +84,13 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 .grp{display:block;margin:12px 4px 2px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.7rem}
 .todo{background:#fff7e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media(max-width:760px){.grp{display:none}}
+
+/* Cours en direct : annonce animée */
+.meet{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#5b21b6,#0645d8,#0ea5e9,#5b21b6);background-size:300% 300%;animation:flow 9s ease infinite;border:2px solid #ffffff55}
+.meet::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-120%);animation:shine 4.5s infinite}
+.meet .pill{animation:bob 2s ease-in-out infinite}.meet .cal{background:#ffffff26;color:#fff;border-color:#ffffff66}
+.meet.live{box-shadow:0 0 0 0 #ff3b5c88;animation:flow 6s ease infinite,glow 1.8s infinite}.meet.live .join{animation:ring 1.6s infinite}
+.meet .deco{font-size:1.6rem;opacity:.3}
+@keyframes flow{50%{background-position:100% 50%}}@keyframes shine{60%,100%{transform:translateX(120%)}}
+@keyframes bob{50%{transform:translateY(-3px)}}@keyframes glow{70%{box-shadow:0 0 0 14px #ff3b5c00}}@keyframes ring{0%{box-shadow:0 0 0 0 #fffa}100%{box-shadow:0 0 0 16px #fff0}}
+@media(prefers-reduced-motion:reduce){.meet,.meet::after,.meet .pill,.meet.live,.meet.live .join{animation:none}}

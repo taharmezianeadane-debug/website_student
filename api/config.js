@@ -89,7 +89,7 @@ function apply(c, d) {
   } else if (d.action === 'meta') {
     const k = clean(d.id, 120);
     if (!k) return 'Document introuvable.';
-    c.meta[k] = { chapter: clean(d.chapter, 80), ...tags(d) };
+    c.meta[k] = { ...(c.meta[k] || {}), title: clean(d.title, 150), niveau: clean(d.niveau, 40), chapter: clean(d.chapter, 80), ...tags(d) };
   } else if (d.action === 'settings') {
     const w = clean(d.whatsapp, 300);
     if (w && !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com\/channel|wa\.me)\/[-\w/?=&.%]+$/.test(w)) return 'Lien WhatsApp invalide (chat.whatsapp.com, whatsapp.com/channel ou wa.me).';

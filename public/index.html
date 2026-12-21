@@ -50,11 +50,13 @@ function meetHtml(level) {
     const D = Math.floor(left / 1440), H = Math.floor((left % 1440) / 60), M = left % 60;
     const cd = D ? `${D} ${t('d')} ${H} ${t('h')}` : H ? `${H} ${t('h')} ${M} ${t('min')}` : `${M} ${t('min')}`;
     const when = new Date(m.start).toLocaleString(loc(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-    return `<article class="meet"><div><span class="pill">${live ? '<i></i>' + t('live') : '🎥 ' + t('meet')}</span><h3 dir="auto">${esc(m.title)}</h3><small>${esc(m.niveau || t('allLevels'))} · ${when}</small>${live ? '' : `<p class="cd">${t('startsIn')} <b>${cd}</b></p>`}</div><a class="btn join" target="_blank" rel="noopener" href="${safe(m.url)}">${t('join')}</a></article>`;
+    return `<article class="meet ${live ? 'live' : ''}">${DECO}<div><span class="pill">${live ? '<i></i>' + t('live') : '🎥 ' + t('meet')}</span><h3 dir="auto">${esc(m.title)}</h3><small>${esc(m.niveau || t('allLevels'))} · ${when}</small>${live ? '' : `<p class="cd">${t('startsIn')} <b>${cd}</b></p>`}</div><div class="row"><a class="btn join" target="_blank" rel="noopener" href="${safe(m.url)}">${t('join')}</a>${live ? '' : `<a class="btn cal" download="cours.ics" href="${ics(m)}">📅 ${t('cal')}</a>`}</div></article>`;
   }).join('');
 }
 
 const waBtn = () => (data.cfg.settings && data.cfg.settings.whatsapp ? `<p><a class="btn wa" target="_blank" rel="noopener" href="${safe(data.cfg.settings.whatsapp)}">🟢 ${t('wa')}</a></p>` : '');
+const newNotes = () => { const n = notes('').slice(0, 4); return n.length ? `<h2>${t('newNotes')}</h2>` + n.map(noteCard).join('') : ''; };
+const ics = (m) => { const f = (x) => new Date(x).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); return 'data:text/calendar;charset=utf-8,' + enc(['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:' + m.id + '@tahar-learning', 'DTSTAMP:' + f(Date.now()), 'DTSTART:' + f(m.start), 'DTEND:' + f(Date.parse(m.start) + 36e5), 'SUMMARY:' + m.title.replace(/[\r\n,;]/g, ' '), 'DESCRIPTION:' + m.url, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); };
 const lvlDocs = (n) => docs().filter((d) => !n || d.niveau === n);
 const chapOf = (n) => { const m = {}; lvlDocs(n).forEach((d) => (m[d.chapter] = (m[d.chapter] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const textList = (n, tab) => {
@@ -97,7 +99,7 @@ function levelCard(l, i, D) {
 function homePage() {
   const D = docs();
   const stats = `<div class="stats"><span>${D.length} ${t('nDocs')}</span><span>${new Set(D.map((d) => d.chapter).filter(Boolean)).size} ${t('nChap')}</span><span>${D.filter((d) => d.bac).length} ${t('nBac')}</span></div>`;
-  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + waBtn() + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
+  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + waBtn() + `<div id="meets">${meetHtml('')}</div>${newNotes()}<h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) ;
 }
 function render() {
   applyLang();
