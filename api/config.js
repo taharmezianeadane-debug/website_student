@@ -3,7 +3,7 @@ const { isAdmin, readBody } = require('./_lib');
 
 const FILE = 'config.json';
 const DEFAUT = {
-  niveaux: ['1AS', '2AS', '3AS', 'L1', 'L2'],
+  niveaux: ['1AS', '2AS', 'Terminale', 'L1', 'L2'],
   domaines: ['Algèbre', 'Analyse', 'Géométrie', 'Probabilités'],
   annonces: [],
 };
@@ -35,7 +35,7 @@ module.exports = async (req, res) => {
     if (d.action === 'del') {
       c[d.kind] = c[d.kind].filter((x) => (x.id || x) !== d.value);
     } else if (d.kind === 'annonces') {
-      const a = { id: Date.now().toString(36), title: clean(d.title, 150), body: clean(d.body, 2000), domaine: clean(d.domaine, 60), date: new Date().toISOString() };
+      const a = { id: Date.now().toString(36), title: clean(d.title, 150), body: clean(d.body, 2000), domaine: clean(d.domaine, 60), niveau: clean(d.niveau, 60), date: new Date().toISOString() };
       if (!a.title || !a.body) return res.status(400).json({ error: 'Titre et message obligatoires.' });
       c.annonces = [a, ...c.annonces].slice(0, 100);
     } else {

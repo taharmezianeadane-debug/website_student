@@ -1,71 +1,46 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Espace enseignant — Tahar.Math.Academy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration — Tahar.Math.Academy</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1e2a78">
+<meta name="theme-color" content="#14233f">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
-<script>try{var t=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div></div>
-<div class="wrap">
-  <nav class="nav">
-    <a class="brand" href="/"><span class="logo"><img src="/icon.svg" alt="Logo"></span><span>Tahar.Math.Academy<small>Espace enseignant</small></span></a>
-    <div class="nav-r"><a class="link" href="/">← Voir le site</a></div>
-  </nav>
-  <section class="hero" style="padding-bottom:10px">
-    <span class="eyebrow"><i></i>Espace privé</span>
-    <h1 style="font-size:clamp(1.8rem,6vw,2.8rem)">Tableau de <span class="grad">bord</span></h1>
-  </section>
-<main>
-  <form id="login" class="panel">
-    <label>Mot de passe
-      <input id="pwd" type="password" required autocomplete="current-password">
-    </label>
-    <button class="btn" id="lbtn">Se connecter</button>
-    <div id="lmsg" class="msg err" role="alert"></div>
-  </form>
-
-  <div id="app" hidden>
-    <div class="dash" id="dash"></div>
-    <form id="add" class="panel">
-      <label>Titre
-        <input id="title" required maxlength="150" placeholder="Ex : Devoir n°2 — Fonctions">
-      </label>
-      <div class="row">
-        <label>Niveau
-          <select id="niveau"></select>
-        </label>
-        <label>Type
-          <select id="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option><option>Autre</option></select>
-        </label>
-      </div>
-      <label>Domaine<select id="domaine"></select></label>
-      <label>Fichier (PDF, Word, PowerPoint, ZIP, image — 4 Mo max)
-        <input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg">
-      </label>
-      <div class="bar" id="bar" hidden><i id="barfill"></i></div>
-      <button class="btn" id="send">Publier</button>
-      <div id="amsg" class="msg" role="status"></div>
-    </form>
-
-    <h2>Niveaux et domaines</h2>
-    <form class="panel" data-kind="niveaux"><label>Nouveau niveau<input name="value" required maxlength="60"></label><button class="btn">Ajouter le niveau</button></form>
-    <form class="panel" data-kind="domaines"><label>Nouveau domaine<input name="value" required maxlength="60"></label><button class="btn">Ajouter le domaine</button></form>
-    <div class="chips" id="tags"></div>
-    <h2>Annonces</h2>
-    <form class="panel" data-kind="annonces"><label>Titre<input name="title" required maxlength="150"></label><label>Domaine<select name="domaine" id="adom"></select></label><label>Message<textarea name="body" required rows="3" maxlength="2000"></textarea></label><button class="btn">Publier l’annonce</button></form>
-    <div id="alist"></div>
-
-    <h2>Documents publiés</h2>
-    <div id="list" class="admin-list"></div>
-    <p style="text-align:center"><button class="btn ghost" id="logout" type="button">Se déconnecter</button></p>
-  </div>
-</main>
+<form id="login" class="panel" style="max-width:360px;margin:12vh auto;width:calc(100% - 32px)">
+  <h1>Administration</h1>
+  <label>Mot de passe<input id="pwd" type="password" required autocomplete="current-password"></label>
+  <button class="pri" id="lbtn">Se connecter</button>
+  <div id="lmsg" class="msg" role="alert"></div>
+</form>
+<div id="app" class="shell" hidden>
+  <aside class="side"><a class="brand" href="/"><img src="/icon.svg" alt="Logo" width="40" height="40">Tahar.Math.Academy</a><nav class="nav"><a href="#dash">Tableau de bord</a><a href="#publier">Publier</a><a href="#docs">Documents</a><a href="#niveaux">Niveaux</a><a href="#annonces">Annonces</a><a href="/">Voir le site</a><a href="#" id="logout">Déconnexion</a></nav></aside>
+  <main class="main">
+    <section data-view="dash"><h1>Tableau de bord</h1><div class="grid" id="dash"></div></section>
+    <section data-view="publier"><h1>Publier un document</h1>
+      <form id="add" class="panel">
+        <label>Titre<input id="title" required maxlength="150"></label>
+        <label>Niveau<select id="niveau"></select></label>
+        <label>Domaine<select id="domaine"></select></label>
+        <label>Type<select id="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option><option>Autre</option></select></label>
+        <label>Fichier (4 Mo max)<input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg"></label>
+        <div class="bar" id="bar" hidden><i id="barfill"></i></div>
+        <button class="pri" id="send">Publier</button>
+        <div id="amsg" class="msg" role="status"></div>
+      </form></section>
+    <section data-view="docs"><h1>Documents envoyés</h1><p><small>Les sujets liés à Drive se gèrent dans Drive et ne sont pas listés ici.</small></p><div class="grid" id="list"></div></section>
+    <section data-view="niveaux"><h1>Niveaux et domaines</h1>
+      <form class="panel" data-kind="niveaux"><label>Nouveau niveau<input name="value" required maxlength="60"></label><button class="pri">Ajouter</button></form>
+      <form class="panel" data-kind="domaines"><label>Nouveau domaine<input name="value" required maxlength="60"></label><button class="pri">Ajouter</button></form>
+      <div class="chips" id="tags"></div></section>
+    <section data-view="annonces"><h1>Annonces</h1>
+      <form class="panel" data-kind="annonces"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau" id="aniv"></select></label><label>Domaine<select name="domaine" id="adom"></select></label><label>Message<textarea name="body" required rows="4" maxlength="2000"></textarea></label><button class="pri">Publier l’annonce</button></form>
+      <div id="alist"></div></section>
+  </main>
 </div>
 
 <script>
@@ -84,31 +59,34 @@ async function load() {
     const r = await fetch('/api/sujets');
     const items = await r.json();
     const c = await (await fetch('/api/config')).json();
-    dashboard(items, c);
+    const drive = await fetch('/drive.json').then((x) => x.json()).catch(() => []);
+    dashboard(items, c, drive);
     $('list').innerHTML = items.length ? items.map((i) => `
       <article class="card">
         <div class="file ${esc(i.ext)}">${esc(i.ext).toUpperCase()}</div>
         <div class="info"><h3 style="margin:0 0 6px">${esc(i.title)}</h3>
           <div class="meta">${i.type ? `<span class="tag">${esc(i.type)}</span>` : ''}${i.niveau ? `<span>${esc(i.niveau)}</span>` : ''}</div>
         </div>
-        <button class="btn danger" data-id="${esc(i.id)}" data-t="${esc(i.title)}">Supprimer</button>
+        <button class="danger" data-id="${esc(i.id)}" data-t="${esc(i.title)}">Supprimer</button>
       </article>`).join('') : '<div class="state">Aucun document publié.</div>';
   } catch { $('list').innerHTML = '<div class="state">Chargement impossible.</div>'; }
 }
 
-function dashboard(items, c) {
+function dashboard(items, c, drive) {
   const opt = (a, first) => (first ? `<option value="">${first}</option>` : '') + a.map((v) => `<option>${esc(v)}</option>`).join('');
-  for (const [id, a, first] of [['niveau', c.niveaux], ['domaine', c.domaines], ['adom', c.domaines, 'Général']]) {
+  for (const [id, a, first] of [['niveau', c.niveaux], ['domaine', c.domaines], ['adom', c.domaines, 'Tous les domaines'], ['aniv', c.niveaux, 'Tous les niveaux']]) {
     const el = $(id), v = el.value; el.innerHTML = opt(a, first); if (v) el.value = v;
   }
+  const all = [...items, ...drive];
   const stats = (title, names, key) => {
-    const n = names.map((v) => items.filter((i) => i[key] === v).length), max = Math.max(1, ...n);
+    const n = names.map((v) => all.filter((i) => i[key] === v).length), max = Math.max(1, ...n);
     return `<div class="panel"><h3>${title}</h3>${names.map((v, k) => `<div class="hb"><span>${esc(v)}</span><div><i style="width:${n[k] / max * 100}%"></i></div><b>${n[k]}</b></div>`).join('')}</div>`;
   };
-  $('dash').innerHTML = `<div class="panel"><h3>Vue d’ensemble</h3>${[['Documents', items.length], ['Niveaux', c.niveaux.length], ['Domaines', c.domaines.length], ['Annonces', c.annonces.length]].map(([a, v]) => `<p>${a} : <b>${v}</b></p>`).join('')}</div>`
-    + stats('Par niveau', c.niveaux, 'niveau') + stats('Par domaine', c.domaines, 'domaine') + stats('Par type', [...new Set(items.map((i) => i.type))], 'type');
+  const uniq = (key, base = []) => [...new Set([...base, ...all.map((i) => i[key])].filter(Boolean))];
+  $('dash').innerHTML = [['Documents envoyés', items.length], ['Sujets Drive', drive.length], ['Annonces', c.annonces.length]].map(([a, v]) => `<div class="panel stat"><b>${v}</b>${a}</div>`).join('')
+    + stats('Par niveau', uniq('niveau', c.niveaux), 'niveau') + stats('Par domaine', uniq('domaine', c.domaines), 'domaine') + stats('Par type', uniq('type'), 'type');
   $('tags').innerHTML = ['niveaux', 'domaines'].flatMap((k) => c[k].map((v) => `<button type="button" class="chip" data-kind="${k}" data-del="${esc(v)}">${esc(v)} ✕</button>`)).join('');
-  $('alist').innerHTML = c.annonces.map((a) => `<article class="ann"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><button type="button" class="btn danger" data-kind="annonces" data-del="${esc(a.id)}">Supprimer</button></article>`).join('');
+  $('alist').innerHTML = c.annonces.map((a) => `<article class="ann"><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><button type="button" class="danger" data-kind="annonces" data-del="${esc(a.id)}">Supprimer</button></article>`).join('');
 }
 
 async function config(body) {
@@ -173,7 +151,13 @@ $('list').addEventListener('click', async (e) => {
   load();
 });
 
-$('logout').addEventListener('click', () => { sessionStorage.removeItem('adm'); location.reload(); });
+$('logout').addEventListener('click', (e) => { e.preventDefault(); sessionStorage.removeItem('adm'); location.reload(); });
+function view() {
+  const v = location.hash.slice(1) || 'dash';
+  document.querySelectorAll('[data-view]').forEach((s) => s.hidden = s.dataset.view !== v);
+  document.querySelectorAll('.side .nav a').forEach((a) => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange', view); view();
 if (pwd) check().then((ok) => ok ? enter() : sessionStorage.removeItem('adm'));
 </script>
 </body>

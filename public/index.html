@@ -1,169 +1,88 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tahar.Math.Academy — Sujets et ressources</title>
-<meta name="description" content="Sujets, corrigés et cours de mathématiques à télécharger.">
-<meta name="theme-color" content="#080b1a">
+<meta name="theme-color" content="#14233f">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
-<script>
-try{var t=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t}catch(e){}
-</script>
 </head>
 <body>
-<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-
-<div class="wrap">
-  <nav class="nav">
-    <a class="brand" href="/"><span class="logo"><img src="/icon.svg" alt="Logo"></span><span>Tahar.Math.Academy<small>Sujets &amp; ressources</small></span></a>
-    <div class="nav-r">
-      <button class="icon-btn" id="theme" type="button" aria-label="Changer de thème">◐</button>
-      <a class="link" href="/admin">Enseignant</a>
-    </div>
-  </nav>
-
-  <section class="hero">
-    <span class="eyebrow"><i></i>Ressources mises à jour en continu</span>
-    <h1>Ressources <span class="grad">académiques</span> de mathématiques</h1>
-    <p>Sujets, corrigés, cours et exercices de votre professeur, classés par niveau et par domaine.</p>
-    <div class="stats" id="stats"></div>
-  </section>
-
-  <main>
-    <section id="annonces"></section>
-    <div class="panel">
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Rechercher un sujet, un niveau…" aria-label="Rechercher" autocomplete="off">
-        <kbd>/</kbd>
-      </div>
-      <div class="toolbar">
-        <div style="display:grid;gap:8px">
-          <div class="chips" id="niveaux" aria-label="Niveau"></div>
-          <div class="chips" id="domaines" aria-label="Domaine"></div>
-          <div class="chips" id="types" aria-label="Type"></div>
-        </div>
-        <select id="sort" class="sort" aria-label="Trier">
-          <option value="new">Plus récents</option><option value="old">Plus anciens</option><option value="az">A → Z</option>
-        </select>
-      </div>
-    </div>
-    <p><button class="btn ghost" id="shared" type="button" hidden>⤴ Partager ce domaine</button></p>
-    <div class="count" id="count" aria-live="polite"></div>
-    <div class="grid" id="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
-  </main>
-  <footer>© <span id="y"></span> Tahar.Math.Academy · Fait avec π</footer>
-</div>
-
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/icon.svg" alt="Logo" width="40" height="40">Tahar.Math.Academy</a><nav class="nav" id="levels" aria-label="Niveaux"></nav></div></header>
+<main class="wrap">
+  <h1 id="title" style="margin-top:20px">Ressources de mathématiques</h1>
+  <section id="annonces"></section>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Rechercher un sujet" aria-label="Rechercher">
+    <select id="domaine" aria-label="Domaine"></select>
+    <select id="type" aria-label="Type"></select>
+  </div>
+  <p><button id="share" type="button">Partager cette page</button></p>
+  <div class="grid" id="list">Chargement…</div>
+</main>
+<footer>© Tahar.Math.Academy</footer>
 <script>
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtSize = (n) => n > 1048576 ? (n/1048576).toFixed(1)+' Mo' : Math.max(1, Math.round(n/1024))+' Ko';
-const safeUrl = (u) => /^https:\/\//.test(u) ? u : '#';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const q = new URLSearchParams(location.search);
+let items = [], cfg = { niveaux: [], domaines: [], annonces: [] };
+let niveau = q.get('niveau') || '', domaine = q.get('domaine') || '', type = '';
 const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const isNew = (d) => Date.now() - new Date(d) < 7 * 864e5;
-$('y').textContent = new Date().getFullYear();
+const json = async (u) => { const r = await fetch(u); if (!r.ok) throw 0; return r.json(); };
+const uniq = (a, b) => [...new Set([...a, ...b].filter(Boolean))];
+const here = () => '/?' + new URLSearchParams(Object.entries({ niveau, domaine }).filter(([, v]) => v));
+const options = (el, values, cur, all) => el.innerHTML = [''].concat(values).map((v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v || all)}</option>`).join('');
 
-$('theme').onclick = () => {
-  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('theme', t); } catch {}
-};
-addEventListener('keydown', (e) => {
-  if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
-});
-
-let items = [], niveau = '', type = '', domaine = new URLSearchParams(location.search).get('domaine') || '';
-let cfg = { niveaux: [], domaines: [], annonces: [] };
-
-function chips(el, values, current, setter, allLabel) {
-  if (values.length < 2) { el.innerHTML = ''; return; }
-  el.innerHTML = [''].concat(values).map((v) =>
-    `<button type="button" class="chip" aria-pressed="${v === current}" data-v="${esc(v)}">${esc(v || allLabel)}</button>`).join('');
-  el.onclick = (e) => { const b = e.target.closest('.chip'); if (b) { setter(b.dataset.v); render(); } };
-}
-
-async function share(i) {
-  const url = i.url;
+async function share(title, url) {
   try {
-    if (navigator.share) await navigator.share({ title: i.title, url });
-    else { await navigator.clipboard.writeText(url); alert('Lien copié ✔'); }
+    if (navigator.share) await navigator.share({ title, url });
+    else { await navigator.clipboard.writeText(url); alert('Lien copié'); }
   } catch {}
 }
 
 function render() {
-  const q = norm($('q').value.trim());
-  let rows = items.filter((i) =>
-    (!niveau || i.niveau === niveau) && (!type || i.type === type) && (!domaine || i.domaine === domaine) &&
-    (!q || q.split(/\s+/).every((w) => norm(`${i.title} ${i.niveau} ${i.domaine || ''} ${i.type}`).includes(w))));
-  const s = $('sort').value;
-  rows.sort((a, b) => s === 'az' ? a.title.localeCompare(b.title, 'fr')
-    : s === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
-
-  chips($('niveaux'), [...new Set([...cfg.niveaux, ...items.map((i) => i.niveau)].filter(Boolean))], niveau, (v) => niveau = v, 'Tous niveaux');
-  chips($('domaines'), [...new Set([...cfg.domaines, ...items.map((i) => i.domaine)].filter(Boolean))], domaine, (v) => domaine = v, 'Tous domaines');
-  $('shared').hidden = !domaine;
-  $('annonces').innerHTML = cfg.annonces.filter((a) => !domaine || !a.domaine || a.domaine === domaine).slice(0, 5).map((a) =>
-    `<article class="ann"><small>${new Date(a.date).toLocaleDateString('fr-FR')} · ${esc(a.domaine || 'Général')}</small><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article>`).join('');
-  chips($('types'), [...new Set(items.map((i) => i.type).filter(Boolean))].sort(), type, (v) => type = v, 'Tous types');
-  $('count').textContent = items.length ? `${rows.length} document${rows.length > 1 ? 's' : ''}` : '';
-
-  $('list').innerHTML = rows.length ? rows.map((i, n) => `
-    <article class="card" style="animation-delay:${Math.min(n, 8) * 50}ms">
-      <div class="card-top">
-        <div class="file ${esc(i.ext)}">${esc(i.ext).toUpperCase()}</div>
-        <div class="info">
-          <h3>${esc(i.title)}</h3>
-          <div class="meta">
-            ${isNew(i.date) ? '<span class="new">NOUVEAU</span>' : ''}
-            ${i.type ? `<span class="tag">${esc(i.type)}</span>` : ''}
-            ${i.niveau ? `<span>${esc(i.niveau)}</span>` : ''}
-            ${i.domaine ? `<span>${esc(i.domaine)}</span>` : ''}
-            <span>${fmtSize(i.size)} · ${new Date(i.date).toLocaleDateString('fr-FR')}</span>
-          </div>
-        </div>
-      </div>
-      <div class="actions">
-        <a class="btn" href="${esc(safeUrl(i.url))}?download=1" download>↓ Télécharger</a>
-        <button class="btn ghost sq" type="button" data-share="${esc(i.id)}" aria-label="Partager">⤴</button>
-      </div>
-    </article>`).join('')
-    : `<div class="state"><span class="big">${items.length ? '🔍' : '📭'}</span>${items.length ? 'Aucun résultat. Essaie d’autres mots.' : 'Aucun document publié pour le moment.'}</div>`;
+  $('levels').innerHTML = [''].concat(uniq(cfg.niveaux, items.map((i) => i.niveau))).map((v) =>
+    `<a href="/?niveau=${encodeURIComponent(v)}" data-n="${esc(v)}" ${v === niveau ? 'aria-current="page"' : ''}>${esc(v || 'Accueil')}</a>`).join('');
+  options($('domaine'), uniq(cfg.domaines, items.map((i) => i.domaine)), domaine, 'Tous les domaines');
+  options($('type'), uniq([], items.map((i) => i.type)), type, 'Tous les types');
+  $('title').textContent = niveau ? `Niveau ${niveau}` : 'Ressources de mathématiques';
+  $('annonces').innerHTML = cfg.annonces.filter((a) => (!a.niveau || !niveau || a.niveau === niveau) && (!a.domaine || !domaine || a.domaine === domaine)).slice(0, 5).map((a) =>
+    `<article class="ann"><small>${new Date(a.date).toLocaleDateString('fr-FR')} · ${esc(a.niveau || 'Tous niveaux')}</small><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article>`).join('');
+  list();
 }
 
-function stats() {
-  if (!items.length) { $('stats').innerHTML = ''; return; }
-  const last = new Date(items[0].date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const lv = new Set(items.map((i) => i.niveau).filter(Boolean)).size;
-  $('stats').innerHTML = `
-    <div class="stat"><b>${items.length}</b><span>documents</span></div>
-    ${lv ? `<div class="stat"><b>${lv}</b><span>niveau${lv > 1 ? 'x' : ''}</span></div>` : ''}
-    <div class="stat"><b>${last}</b><span>dernière mise à jour</span></div>`;
+function list() {
+  const words = norm($('q').value).split(/\s+/);
+  const rows = items.filter((i) => (!niveau || i.niveau === niveau) && (!domaine || i.domaine === domaine) && (!type || i.type === type) &&
+    words.every((w) => norm(`${i.title} ${i.niveau} ${i.type}`).includes(w)));
+  $('list').innerHTML = rows.map((i) => `<article class="card">
+    <small>${esc([i.type, i.niveau, i.domaine].filter(Boolean).join(' · '))}</small>
+    <h3 dir="auto">${esc(i.title)}</h3>
+    <small>${esc(i.ext).toUpperCase()} · ${(i.size / 1048576).toFixed(1)} Mo · ${new Date(i.date).toLocaleDateString('fr-FR')}</small>
+    <div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${/^https:\/\//.test(i.url) ? esc(i.url) : '#'}">Consulter</a><button type="button" data-id="${esc(i.id)}">Partager</button></div>
+  </article>`).join('') || '<p>Aucun document pour le moment.</p>';
 }
 
-$('list').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-share]');
-  if (b) share(items.find((i) => i.id === b.dataset.share));
+$('levels').addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.preventDefault(); niveau = a.dataset.n; history.pushState(null, '', here()); render();
 });
+addEventListener('popstate', () => { const p = new URLSearchParams(location.search); niveau = p.get('niveau') || ''; domaine = p.get('domaine') || ''; render(); });
+$('q').addEventListener('input', list);
+$('domaine').onchange = (e) => { domaine = e.target.value; history.replaceState(null, '', here()); render(); };
+$('type').onchange = (e) => { type = e.target.value; list(); };
+$('share').onclick = () => share('Tahar.Math.Academy', location.origin + here());
+$('list').addEventListener('click', (e) => { const i = items.find((x) => x.id === e.target.dataset.id); if (i) share(i.title, i.url); });
 
-async function load() {
-  try {
-    const r = await fetch('/api/sujets');
-    if (!r.ok) throw 0;
-    items = await r.json();
-    try { const c = await fetch('/api/config'); if (c.ok) cfg = await c.json(); } catch {}
-    stats(); render();
-  } catch {
-    $('list').innerHTML = '<div class="state"><span class="big">⚠️</span>Impossible de charger les documents.<br><br><button class="btn ghost" onclick="load()">Réessayer</button></div>';
-  }
-}
-$('shared').onclick = () => share({ title: domaine, url: location.origin + '/?domaine=' + encodeURIComponent(domaine) });
-$('q').addEventListener('input', render);
-$('sort').addEventListener('change', render);
-load();
+(async () => {
+  const [a, b, c] = await Promise.allSettled([json('/api/sujets'), json('/drive.json'), json('/api/config')]);
+  items = [...(a.value || []), ...(b.value || [])].sort((x, y) => y.date.localeCompare(x.date));
+  if (c.value) cfg = c.value;
+  render();
+})();
 </script>
 </body>
 </html>
