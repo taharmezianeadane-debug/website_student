@@ -38,7 +38,7 @@ const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>`
 const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);
 const notes = (n) => data.cfg.annonces.filter((a) => !n || !a.niveau || a.niveau === n).sort(recent);
 const ico = { resume: '📘', video: '▶️', exos: '✏️', corr: '✅' };
-const noteCard = (a) => `<article class="ann"><span class="ico">📢</span><div><small>${a.pin ? '📌 ' + t('pinned') + ' · ' : ''}${t('announcement')} · ${day(a.date)} · ${esc(a.niveau || t('allLevels'))} ${badge(a)}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p></div></article>`;
+const noteCard = (a) => `<article class="ann"><span class="ico">📢</span><div><small>${a.pin ? '📌 ' + t('pinned') + ' · ' : ''}${t('announcement')} · ${day(a.date)} · ${esc(a.niveau || t('allLevels'))} ${badge(a)}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${enc('📢 ' + a.title + '\n\n' + a.body + '\n\n' + location.origin)}">${t('waShare')}</a></div></article>`;
 const docCard = (d) => `<article class="card"><small>${ico[d.step]} ${t('s_' + d.step)}${d.bac ? ' · BAC ' + esc(d.year) : ''} · <bdi>${esc(d.niveau)}</bdi>${d.chapter ? ' · <bdi>' + esc(d.chapter) + '</bdi>' : ''} · ${day(d.date)} ${badge(d)}</small><h3 dir="auto">${esc(d.title)}</h3><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${safe(d.url)}">${t(d.step === 'video' ? 'watch' : 'open')}</a><button data-share="${esc(d.id)}">${t('share')}</button></div></article>`;
 const feed = (a) => a.map((x) => (x.body ? noteCard(x) : docCard(x))).join('') || `<p>${t('nothing')}</p>`;
 const grid = (a) => `<div class="grid">${a}</div>`;
@@ -54,6 +54,7 @@ function meetHtml(level) {
   }).join('');
 }
 
+const waBtn = () => (data.cfg.settings && data.cfg.settings.whatsapp ? `<p><a class="btn wa" target="_blank" rel="noopener" href="${safe(data.cfg.settings.whatsapp)}">🟢 ${t('wa')}</a></p>` : '');
 const lvlDocs = (n) => docs().filter((d) => !n || d.niveau === n);
 const chapOf = (n) => { const m = {}; lvlDocs(n).forEach((d) => (m[d.chapter] = (m[d.chapter] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const textList = (n, tab) => {
@@ -85,7 +86,7 @@ function levelPage(n, tab, c) {
   else body = `<div class="row"><input id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(q)}"></div><div id="list">${textList(n, tab)}</div>`;
   const stats = `<div class="stats"><span>${L.length} ${t('nDocs')}</span><span>${chapOf(n).filter(([x]) => x).length} ${t('nChap')}</span></div>`;
   const i = Math.max(0, data.cfg.niveaux.findIndex((l) => l.name === n));
-  return banner(n, t('tagline'), 'grid', color(i), false, stats) + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
+  return banner(n, t('tagline'), 'grid', color(i), false, stats) + waBtn() + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
 }
 const iconOf = (s) => (/info|asd|algo|prog/i.test(s) ? '💻' : /analys|math/i.test(s) ? '∫' : /terminal|bac|3as/i.test(s) ? '🎓' : /1as|2as/i.test(s) ? '📐' : '📚');
 function levelCard(l, i, D) {
@@ -96,7 +97,7 @@ function levelCard(l, i, D) {
 function homePage() {
   const D = docs();
   const stats = `<div class="stats"><span>${D.length} ${t('nDocs')}</span><span>${new Set(D.map((d) => d.chapter).filter(Boolean)).size} ${t('nChap')}</span><span>${D.filter((d) => d.bac).length} ${t('nBac')}</span></div>`;
-  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
+  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + waBtn() + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
 }
 function render() {
   applyLang();

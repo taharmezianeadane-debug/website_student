@@ -12,6 +12,7 @@ const STEPS = ['resume', 'video', 'exos', 'corr'];
 const FIL = ['sci', 'math', 'tech', 'gest', 'lit', 'lang'];
 
 const DEFAUT = {
+  settings: { whatsapp: '' },
   meets: [],
   items: [],
   meta: PRESET,
@@ -89,6 +90,13 @@ function apply(c, d) {
     const k = clean(d.id, 120);
     if (!k) return 'Document introuvable.';
     c.meta[k] = { chapter: clean(d.chapter, 80), ...tags(d) };
+  } else if (d.action === 'settings') {
+    const w = clean(d.whatsapp, 300);
+    if (w && !/^https:\/\/(chat\.whatsapp\.com|whatsapp\.com\/channel|wa\.me)\/[-\w/?=&.%]+$/.test(w)) return 'Lien WhatsApp invalide (chat.whatsapp.com, whatsapp.com/channel ou wa.me).';
+    c.settings = { ...c.settings, whatsapp: w };
+  } else if (d.action === 'chapter-rename') {
+    const to = clean(d.to, 80);
+    String(d.ids || '').split(',').slice(0, 300).map((x) => clean(x, 120)).filter(Boolean).forEach((k) => { c.meta[k] = { ...(c.meta[k] || {}), chapter: to }; });
   } else return 'Demande invalide.';
 }
 
