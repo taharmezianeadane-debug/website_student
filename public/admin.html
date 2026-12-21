@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,43 +25,53 @@
 </div>
 <script src="/common.js"></script>
 <script>
-let pwd = sessionStorage.getItem('adm') || '', edit = '';
+lang = 'fr'; applyLang();
+let pwd = sessionStorage.getItem('adm') || '', edit = '', dirty = false;
 const H = () => ({ 'x-admin-password': pwd });
 const route = () => (location.hash.slice(1) || 'accueil').split('/');
 const names = () => data.cfg.niveaux.map((n) => n.name);
-const options = (cur, all) => (all ? `<option value="">${all}</option>` : '') + names().map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
-const stats = (a) => `<div class="grid">${a.map(([t, v], i) => `<div class="card stat" style="--c:${color(i)}"><b>${v}</b>${t}</div>`).join('')}</div>`;
-const docRow = (d) => `<article class="card"><small>${data.docs.includes(d) ? 'Fichier envoyé' : 'Drive'} · ${esc(d.niveau)}${d.domaine ? ' · ' + esc(d.domaine) : ''} · ${day(d.date)} · <b>${isHidden(d) ? 'Masqué' : 'Visible'}</b></small><h3 dir="auto">${esc(d.title)}</h3><div class="row">${d.url ? `<a class="btn" target="_blank" rel="noopener" href="${safe(d.url)}">Ouvrir</a>` : ''}<button data-action="toggle" data-id="${esc(d.id)}">${isHidden(d) ? 'Afficher' : 'Masquer'}</button>${data.docs.includes(d) ? `<button class="danger" data-file="${esc(d.id)}">Supprimer</button>` : ''}</div></article>`;
+const LBL = { resume: 'Résumé', video: 'Vidéo', exos: 'Exercices', corr: 'Corrigé' };
+const FLBL = { sci: 'Sciences expérimentales', math: 'Mathématiques', tech: 'Technique mathématique', gest: 'Gestion et économie', lit: 'Lettres et philosophie', lang: 'Langues étrangères' };
+const sel = (a, cur, first) => (first ? `<option value="">${first}</option>` : '') + a.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+const levels = (cur, all) => sel(names().map((v) => [v, v]), cur, all);
+const stepSel = (cur) => sel(STEPS.map((s) => [s, LBL[s]]), cur);
+const filSel = (cur) => sel(FIL.map((f) => [f, FLBL[f]]), cur, '—');
+const stats = (a) => `<div class="grid">${a.map(([x, v], i) => `<div class="card stat" style="--c:${color(i)}"><b>${v}</b>${x}</div>`).join('')}</div>`;
+const upcoming = () => data.cfg.meets.filter((m) => Date.parse(m.start) + 72e5 > Date.now());
+const tagFields = (d = {}) => `<label><span><input type="checkbox" name="bac" ${d.bac ? 'checked' : ''}> Sujet du BAC</span></label><label>Année du BAC<input name="year" maxlength="4" inputmode="numeric" value="${esc(d.year)}"></label><label>Filière<select name="filiere">${filSel(d.filiere)}</select></label>`;
+const classify = (d) => `<details><summary>Classer</summary><form data-action="meta"><input type="hidden" name="id" value="${esc(d.id)}"><label>Chapitre<input name="chapter" list="chaps" value="${esc(d.chapter)}"></label><label>Étape<select name="step">${stepSel(d.step)}</select></label>${tagFields(d)}<button class="pri">Enregistrer</button></form></details>`;
+const isUp = (d) => data.docs.some((x) => x.id === d.id), isItem = (d) => data.cfg.items.some((x) => x.id === d.id);
+const docRow = (d) => `<article class="card"><small>${isUp(d) ? 'Fichier envoyé' : isItem(d) ? 'Lien' : 'Drive'} · ${esc(d.niveau)} · ${esc(d.chapter || 'Sans chapitre')} · ${LBL[d.step]}${d.bac ? ' · BAC ' + esc(d.year) : ''} · <b>${isHidden(d) ? 'Masqué' : 'Visible'}</b></small><h3 dir="auto">${esc(d.title)}</h3><div class="row">${d.url ? `<a class="btn" target="_blank" rel="noopener" href="${safe(d.url)}">Ouvrir</a>` : ''}<button data-action="toggle" data-id="${esc(d.id)}">${isHidden(d) ? 'Afficher' : 'Masquer'}</button>${isUp(d) ? `<button class="danger" data-file="${esc(d.id)}">Supprimer</button>` : ''}${isItem(d) ? `<button class="danger" data-action="item-del" data-id="${esc(d.id)}">Supprimer</button>` : ''}</div>${classify(d)}</article>`;
 const noteRow = (a) => `<article class="card note"><small>${a.pin ? '📌 ' : ''}Annonce · ${day(a.date)} · ${esc(a.niveau || 'Tous les niveaux')}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p><div class="row"><button data-edit="${esc(a.id)}">Modifier</button><button class="danger" data-action="note-del" data-id="${esc(a.id)}">Supprimer</button></div></article>`;
+const meetRow = (m) => `<article class="card"><small>🎥 ${new Date(m.start).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })} · ${esc(m.niveau || 'Tous les niveaux')}</small><h3 dir="auto">${esc(m.title)}</h3><div class="row"><a class="btn" target="_blank" rel="noopener" href="${safe(m.url)}">Ouvrir le lien</a><button class="danger" data-action="meet-del" data-id="${esc(m.id)}">Supprimer</button></div></article>`;
 const noteForm = (level) => {
   const a = data.cfg.annonces.find((x) => x.id === edit) || { niveau: level };
-  return `<form class="card" data-action="note-save"><h3>${edit ? 'Modifier l’annonce' : 'Nouvelle annonce'}</h3><input type="hidden" name="id" value="${esc(edit)}"><label>Titre<input name="title" required maxlength="150" value="${esc(a.title)}"></label><label>Niveau<select name="niveau">${options(a.niveau, 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000">${esc(a.body)}</textarea></label><label><span><input type="checkbox" name="pin" ${a.pin ? 'checked' : ''}> Épingler en haut</span></label><button class="pri">${edit ? 'Enregistrer' : 'Publier'}</button></form>`;
+  return `<form class="card" data-action="note-save"><h3>${edit ? 'Modifier l’annonce' : 'Nouvelle annonce'}</h3><input type="hidden" name="id" value="${esc(edit)}"><label>Titre<input name="title" required maxlength="150" value="${esc(a.title)}"></label><label>Niveau<select name="niveau">${levels(a.niveau, 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000">${esc(a.body)}</textarea></label><label><span><input type="checkbox" name="pin" ${a.pin ? 'checked' : ''}> Épingler en haut</span></label><button class="pri">${edit ? 'Enregistrer' : 'Publier'}</button></form>`;
 };
 
 const views = {
-  accueil: () => `<h1>Accueil</h1>${stats([['Niveaux', data.cfg.niveaux.length], ['Sujets visibles', allDocs().filter((d) => !isHidden(d)).length], ['Masqués', allDocs().filter(isHidden).length], ['Annonces', data.cfg.annonces.length]])}<h2>Dernières activités</h2>${[...allDocs(), ...data.cfg.annonces].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12).map((x) => (x.body ? noteRow(x) : docRow(x))).join('') || '<p>Aucune activité.</p>'}`,
-  niveaux: () => `<h1>Niveaux</h1><form class="card" data-action="level-add"><label>Nom du niveau<input name="name" required maxlength="40" placeholder="Ex : L1"></label><label>Lien du dossier Drive (facultatif)<input name="drive" placeholder="https://drive.google.com/drive/folders/…"></label><button class="pri">Ajouter le niveau</button></form><div class="grid">${data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)}" href="#niveau/${encodeURIComponent(l.id)}"><h3>${esc(l.name)}</h3><small>${l.drive.length ? l.drive.length + ' dossier(s) Drive' : 'Aucun Drive relié'} · ${allDocs().filter((d) => d.niveau === l.name).length} sujet(s)</small></a>`).join('')}</div>`,
+  accueil: () => `<h1>Accueil</h1>${stats([['Niveaux', data.cfg.niveaux.length], ['Contenus visibles', allDocs().filter((d) => !isHidden(d)).length], ['Cours en ligne à venir', upcoming().length], ['Annonces', data.cfg.annonces.length]])}<h2>Dernières activités</h2>${[...allDocs(), ...data.cfg.annonces].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10).map((x) => (x.body ? noteRow(x) : docRow(x))).join('') || '<p>Aucune activité.</p>'}`,
+  niveaux: () => `<h1>Niveaux</h1><form class="card" data-action="level-add"><label>Nom du niveau<input name="name" required maxlength="40" placeholder="Ex : L1"></label><label>Lien du dossier Drive (facultatif)<input name="drive" placeholder="https://drive.google.com/drive/folders/…"></label><button class="pri">Ajouter le niveau</button></form><div class="grid">${data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)}" href="#niveau/${encodeURIComponent(l.id)}"><h3>${esc(l.name)}</h3><small>${l.drive.length ? l.drive.length + ' dossier(s) Drive' : 'Aucun Drive relié'} · ${allDocs().filter((d) => d.niveau === l.name).length} contenu(s)</small></a>`).join('')}</div>`,
   niveau: (id) => {
     const l = data.cfg.niveaux.find((x) => x.id === decodeURIComponent(id || ''));
     if (!l) return '<p>Niveau introuvable.</p>';
-    return `<h1>${esc(l.name)}</h1><form class="card" data-action="level-drive"><h3>Dossiers Drive reliés</h3><input type="hidden" name="id" value="${esc(l.id)}"><label>Un lien par ligne<textarea name="drive" rows="3">${l.drive.map((f) => 'https://drive.google.com/drive/folders/' + esc(f)).join('\n')}</textarea></label><button class="pri">Enregistrer</button></form>${noteForm(l.name)}<h2>Annonces</h2>${data.cfg.annonces.filter((a) => a.niveau === l.name).map(noteRow).join('') || '<p>Aucune.</p>'}<h2>Sujets</h2>${allDocs().filter((d) => d.niveau === l.name).map(docRow).join('') || '<p>Aucun.</p>'}<p><button class="danger" data-action="level-del" data-id="${esc(l.id)}">Supprimer ce niveau</button></p>`;
+    return `<h1>${esc(l.name)}</h1><form class="card" data-action="level-drive"><h3>Dossiers Drive reliés</h3><input type="hidden" name="id" value="${esc(l.id)}"><label>Un lien par ligne (un sous-dossier = un chapitre)<textarea name="drive" rows="3">${l.drive.map((f) => 'https://drive.google.com/drive/folders/' + esc(f)).join('\n')}</textarea></label><button class="pri">Enregistrer</button></form>${noteForm(l.name)}<h2>Annonces</h2>${data.cfg.annonces.filter((a) => a.niveau === l.name).map(noteRow).join('') || '<p>Aucune.</p>'}<h2>Contenus</h2>${allDocs().filter((d) => d.niveau === l.name).map(docRow).join('') || '<p>Aucun.</p>'}<p><button class="danger" data-action="level-del" data-id="${esc(l.id)}">Supprimer ce niveau</button></p>`;
   },
   annonces: () => `<h1>Annonces</h1>${noteForm('')}${data.cfg.annonces.map(noteRow).join('')}`,
-  publier: () => `<h1>Envoyer un fichier</h1><p><small>Pour un fichier hors Drive (4 Mo maximum).</small></p><form class="card" id="add"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau">${options()}</select></label><label>Type<select name="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option></select></label><label>Fichier<input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg"></label><button class="pri">Publier</button></form>`,
+  meets: () => `<h1>Cours en ligne</h1><form class="card" data-action="meet-add"><label>Titre<input name="title" required maxlength="150" placeholder="Ex : Fonction exponentielle"></label><label>Niveau<select name="niveau">${levels('', 'Tous les niveaux')}</select></label><label>Date et heure<input name="start" type="datetime-local" required></label><label>Lien Google Meet<input name="url" type="url" required placeholder="https://meet.google.com/…"></label><button class="pri">Publier le cours</button></form><h2>À venir</h2>${upcoming().sort((a, b) => a.start.localeCompare(b.start)).map(meetRow).join('') || '<p>Aucun cours prévu. Un cours disparaît du site 2 h après son début.</p>'}`,
+  documents: () => `<h1>Contenus</h1><p><small>Classez chaque contenu : chapitre, étape, sujet du BAC. Sans réglage, le site déduit l’étape et le BAC à partir du titre.</small></p>${allDocs().map(docRow).join('') || '<p>Aucun contenu.</p>'}`,
+  publier: () => `<h1>Ajouter un contenu</h1><h2>Un lien (vidéo YouTube, fichier Drive…)</h2><form class="card" data-action="item-add"><label>Titre<input name="title" required maxlength="150"></label><label>Lien<input name="url" type="url" required placeholder="https://…"></label><label>Niveau<select name="niveau">${levels('')}</select></label><label>Chapitre<input name="chapter" list="chaps" maxlength="80"></label><label>Étape<select name="step">${stepSel('exos')}</select></label>${tagFields()}<button class="pri">Ajouter</button></form><h2>Un fichier (4 Mo maximum)</h2><form class="card" id="add"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau">${levels('')}</select></label><label>Chapitre<input name="domaine" list="chaps" maxlength="60"></label><label>Type<select name="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option></select></label><label>Fichier<input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg"></label><button class="pri">Publier</button></form>`,
   reglages: () => `<h1>Synchronisation Drive</h1><div class="card"><p><b>${data.cfg.script ? 'Activée' : 'Non activée'}</b>. À faire une seule fois :</p><ol><li>Ouvrez <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → Nouveau projet.</li><li>Collez <a href="/drive-script.txt" target="_blank">ce code</a>.</li><li>Déployer → Application Web : exécuter en tant que « Moi », accès « Tout le monde ».</li><li>Collez ci-dessous l’URL obtenue.</li></ol><p><small>Les PDF des dossiers reliés deviennent publics. Un nom commençant par « _ » reste privé.</small></p></div><form class="card" data-action="script"><label>URL du script<input name="url" value="${esc(data.cfg.script)}" placeholder="https://script.google.com/macros/s/…/exec"></label><button class="pri">Enregistrer</button></form>`,
 };
-
+const NAV = [['accueil', 'Accueil'], ['niveaux', 'Niveaux'], ['annonces', 'Annonces'], ['meets', 'Cours en ligne'], ['documents', 'Contenus'], ['publier', 'Ajouter'], ['reglages', 'Drive']];
 function render() {
   const [v, id] = route();
-  $('nav').innerHTML = [['accueil', 'Accueil'], ['niveaux', 'Niveaux'], ['annonces', 'Annonces'], ['publier', 'Envoyer un fichier'], ['reglages', 'Drive']].map(([k, t], i) =>
-    `<a style="--c:${color(i)}" href="#${k}" ${k === v || (k === 'niveaux' && v === 'niveau') ? 'aria-current="page"' : ''}>${t}</a>`).join('') + '<a href="/">Voir le site</a><a href="#sortir">Déconnexion</a>';
+  $('nav').innerHTML = NAV.map(([k, x], i) => `<a style="--c:${color(i)}" href="#${k}" ${k === v || (k === 'niveaux' && v === 'niveau') ? 'aria-current="page"' : ''}>${x}</a>`).join('') + '<a href="/">Voir le site</a><a href="#sortir">Déconnexion</a>';
   if (v === 'sortir') { sessionStorage.removeItem('adm'); location.href = '/admin'; return; }
-  $('app').innerHTML = (data.error ? `<div class="alert" role="alert">${esc(data.error)}</div>` : '') + (data.syncing ? '<p><small>Synchronisation Drive…</small></p>' : '') + (views[v] || views.accueil)(id);
+  const chaps = [...new Set(allDocs().map((d) => d.chapter).filter(Boolean))];
+  $('app').innerHTML = `<datalist id="chaps">${chaps.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>` + (data.error ? `<div class="alert" role="alert">${esc(data.error)}</div>` : '') + (data.syncing ? '<p><small>Synchronisation Drive…</small></p>' : '') + (views[v] || views.accueil)(id);
 }
-// Ne pas effacer un formulaire en cours de saisie
-let dirty = false;
 const refresh = () => { if (!dirty) render(); };
-
 async function send(url, options) {
   const r = await fetch(url, { ...options, headers: { ...H(), ...options.headers } });
   const d = await r.json().catch(() => ({}));
@@ -71,14 +81,12 @@ async function send(url, options) {
 async function config(body) {
   const c = await send('/api/config', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (!c) return;
-  data.cfg = c; data.error = ''; edit = ''; dirty = false;
+  data.cfg = { ...data.cfg, ...c }; data.error = ''; edit = ''; dirty = false;
   if (body.action === 'level-del') location.hash = 'niveaux';
   render();
-  // Le Drive met jusqu'à une minute à suivre les changements
   if (/level-|script|toggle/.test(body.action) && c.script) loadData(refresh);
 }
 async function enter() { $('login').hidden = true; $('shell').hidden = false; await loadData(refresh); }
-
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault();
   pwd = $('pwd').value;
@@ -89,7 +97,10 @@ $('app').addEventListener('input', () => { dirty = true; });
 $('app').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
-  if (f.id !== 'add') return config({ action: f.dataset.action, ...v });
+  if (f.id !== 'add') {
+    if (f.dataset.action === 'meet-add') v.start = new Date(v.start).toISOString();
+    return config({ action: f.dataset.action, ...v });
+  }
   const file = $('file').files[0];
   if (file.size > 4.4 * 1024 * 1024) return alert('Fichier trop gros (4 Mo maximum).');
   f.querySelector('button').disabled = true;
@@ -102,9 +113,8 @@ $('app').addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset;
   if (d.edit) { edit = d.edit; dirty = false; if (route()[0] !== 'niveau') location.hash = 'annonces'; render(); scrollTo(0, 0); }
-  else if (d.file && confirm('Supprimer ce fichier ?')) {
-    if (await send('/api/admin?id=' + encodeURIComponent(d.file), { method: 'DELETE', headers: {} })) await loadData(refresh);
-  } else if (d.action && (!d.action.endsWith('-del') || confirm('Supprimer ?'))) config({ action: d.action, id: d.id });
+  else if (d.file && confirm('Supprimer ce fichier ?')) { if (await send('/api/admin?id=' + encodeURIComponent(d.file), { method: 'DELETE', headers: {} })) await loadData(refresh); }
+  else if (d.action && (!d.action.endsWith('-del') || confirm('Supprimer ?'))) config({ action: d.action, id: d.id });
 });
 addEventListener('hashchange', () => { dirty = false; if (!['annonces', 'niveau'].includes(route()[0])) edit = ''; render(); scrollTo(0, 0); });
 if (pwd) fetch('/api/admin', { headers: H() }).then((r) => r.ok && enter());

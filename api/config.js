@@ -2,7 +2,19 @@ const { list, put } = require('@vercel/blob');
 const { isAdmin, readBody } = require('./_lib');
 
 const FILE = 'config.json';
+const E = 'Fonction exponentielle';
+const PRESET = Object.fromEntries([
+  ...['1DsSh0v0ftQ4dxROSbVhELIDhXWfGO61E','1Fl6Qu-ak4AEZ7YmnnztfwMLVa2FmtN3i','1DvWcbdmZTmGVuz7076o9ufWBU3mbXFn4','1sWiJZHz3YZcAgwvA-17kmPsULsOZCrC8','1-G-IPLcG7-mIVaAOREy9vR6vaIdtlTUz','17b4idTdypt2Esv4FbYgjfJy4PiJgt64O','1HwU8gCKydnwlQCuDkF72VcIbrz1Qwjkb','1nQ0CULdYznXzM5ZTKRlgdKdJDu6AN7qC','1qE00ZebIYk7oKO1t2W0xGmFlPQOyVVtA','129YBkETVL650Fp8os75odKT59R2OIROU','11eZargF1OO0eKYXYVU8-xegxIDqXUPn9'].map((i) => ['d' + i, { chapter: E }]),
+  ['d12MwrNN-vF9mjJt9GlW3O6fv-8wgK4EK9', { chapter: 'Les suites' }],
+  ['d1ZHVLqCoXrleqY12Ah3Um-7oZsPM3_MwQ', { chapter: 'Les fonctions' }],
+]);
+const STEPS = ['resume', 'video', 'exos', 'corr'];
+const FIL = ['sci', 'math', 'tech', 'gest', 'lit', 'lang'];
+
 const DEFAUT = {
+  meets: [],
+  items: [],
+  meta: PRESET,
   niveaux: [
     { id: 'term', name: 'Terminale', drive: ['1V7gaz9p6rDpRXz3-dKtaOQMKIxXggvEu', '1TL77eAiQML8Uxs1n0qPSQJgGAyiCtBwY'] },
     { id: '2as', name: '2AS', drive: [] },
@@ -26,6 +38,13 @@ async function read() {
 
 const clean = (v, n) => String(v || '').trim().slice(0, n);
 const folders = (v) => (String(v || '').match(/[-\w]{20,}/g) || []).slice(0, 10);
+
+const tags = (d) => ({
+  step: STEPS.includes(d.step) ? d.step : '',
+  bac: !!d.bac,
+  year: /^20\d\d$/.test(String(d.year || '')) ? String(d.year) : '',
+  filiere: FIL.includes(d.filiere) ? d.filiere : '',
+});
 
 function apply(c, d) {
   const id = Date.now().toString(36);
@@ -54,6 +73,22 @@ function apply(c, d) {
     const u = clean(d.url, 300);
     if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(u)) return 'URL de script invalide (elle doit finir par /exec).';
     c.script = u;
+  } else if (d.action === 'meet-add') {
+    const start = new Date(d.start), url = clean(d.url, 300), title = clean(d.title, 150);
+    if (!title || isNaN(start) || !/^https:\/\//.test(url)) return 'Titre, date et lien https obligatoires.';
+    c.meets = [...c.meets, { id, title, niveau: clean(d.niveau, 40), start: start.toISOString(), url }].slice(-50);
+  } else if (d.action === 'meet-del') {
+    c.meets = c.meets.filter((x) => x.id !== d.id);
+  } else if (d.action === 'item-add') {
+    const url = clean(d.url, 400), title = clean(d.title, 150);
+    if (!title || !/^https:\/\//.test(url)) return 'Titre et lien https obligatoires.';
+    c.items = [{ id, title, url, niveau: clean(d.niveau, 40), chapter: clean(d.chapter, 80), date: new Date().toISOString(), ...tags(d) }, ...c.items].slice(0, 300);
+  } else if (d.action === 'item-del') {
+    c.items = c.items.filter((x) => x.id !== d.id);
+  } else if (d.action === 'meta') {
+    const k = clean(d.id, 120);
+    if (!k) return 'Document introuvable.';
+    c.meta[k] = { chapter: clean(d.chapter, 80), ...tags(d) };
   } else return 'Demande invalide.';
 }
 

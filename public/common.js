@@ -1,10 +1,21 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const day = (d) => new Date(d).toLocaleDateString('fr-FR');
+let lang = 'ar';
+try { lang = localStorage.getItem('lang') || 'ar'; } catch {}
+const loc = () => (lang === 'ar' ? 'ar-DZ-u-nu-latn' : 'fr-FR');
+const day = (d) => '<bdi>' + new Date(d).toLocaleDateString(loc()) + '</bdi>';
 const safe = (u) => (/^https:\/\//.test(u) ? esc(u) : '#');
 const color = (i) => ['#0645d8', '#0f8f7a', '#c2571a', '#8b3fc4', '#b3264a'][i % 5];
 const recent = (a, b) => (b.pin | 0) - (a.pin | 0) || b.date.localeCompare(a.date);
-const data = { cfg: { niveaux: [], annonces: [], hidden: [], script: '' }, docs: [], drive: [], error: '', syncing: false };
+const STEPS = ['resume', 'video', 'exos', 'corr'];
+const FIL = ['sci', 'math', 'tech', 'gest', 'lit', 'lang'];
+const T = {
+  fr: { home: 'Accueil', levels: 'Niveaux disponibles', welcome: 'Bienvenue sur Tahar Learning', tagline: 'Cours, exercices et annales de mathématiques, classés par niveau.', recent: 'Activité récente', all: 'Tout', sujets: 'Sujets', chapters: 'Chapitres', bac: 'Banque BAC', notes: 'Annonces', search: 'Rechercher', share: 'Partager', sharePage: 'Partager cette page', copied: 'Lien copié', open: 'Consulter', watch: 'Regarder', nothing: 'Rien à afficher pour le moment.', fresh: 'Nouveau', pinned: 'Épinglé', announcement: 'Annonce', meet: 'Cours en ligne', join: 'Rejoindre le cours', live: 'En direct', startsIn: 'Commence dans', d: 'j', h: 'h', min: 'min', s_resume: 'Résumé', s_video: 'Vidéo', s_exos: 'Exercices', s_corr: 'Corrigé', soon: 'Bientôt disponible', year: 'Année', allYears: 'Toutes les années', allFil: 'Toutes les filières', bacSub: 'Sujets et corrigés classés par année et filière', general: 'Général', nDocs: 'documents', nChap: 'chapitres', nBac: 'sujets BAC', back: '← Retour', noChap: 'Aucun chapitre pour le moment.', err: 'Service momentanément indisponible.', sync: 'Synchronisation…', allLevels: 'Tous les niveaux', menu: 'Menu', lang: 'العربية', path: 'Parcours du chapitre', f_sci: 'Sciences expérimentales', f_math: 'Mathématiques', f_tech: 'Technique mathématique', f_gest: 'Gestion et économie', f_lit: 'Lettres et philosophie', f_lang: 'Langues étrangères', f_: 'Non précisée' },
+  ar: { home: 'الرئيسية', levels: 'المستويات المتاحة', welcome: 'مرحبًا بكم في Tahar Learning', tagline: 'دروس وتمارين وحوليات في الرياضيات مرتبة حسب المستوى.', recent: 'آخر النشاطات', all: 'الكل', sujets: 'المواضيع', chapters: 'الدروس', bac: 'بنك البكالوريا', notes: 'الإعلانات', search: 'بحث', share: 'مشاركة', sharePage: 'مشاركة هذه الصفحة', copied: 'تم نسخ الرابط', open: 'فتح', watch: 'مشاهدة', nothing: 'لا يوجد شيء للعرض حاليًا.', fresh: 'جديد', pinned: 'مثبّت', announcement: 'إعلان', meet: 'درس مباشر', join: 'انضم إلى الدرس', live: 'مباشر الآن', startsIn: 'يبدأ بعد', d: 'يوم', h: 'سا', min: 'د', s_resume: 'ملخص', s_video: 'فيديو', s_exos: 'تمارين', s_corr: 'تصحيح', soon: 'قريبًا', year: 'السنة', allYears: 'كل السنوات', allFil: 'كل الشعب', bacSub: 'مواضيع وتصحيحات مرتبة حسب السنة والشعبة', general: 'عام', nDocs: 'وثيقة', nChap: 'درس', nBac: 'موضوع بكالوريا', back: 'رجوع →', noChap: 'لا توجد دروس حاليًا.', err: 'الخدمة غير متاحة مؤقتًا.', sync: 'جارٍ المزامنة…', allLevels: 'كل المستويات', menu: 'القائمة', lang: 'Français', path: 'مسار الدرس', f_sci: 'علوم تجريبية', f_math: 'رياضيات', f_tech: 'تقني رياضي', f_gest: 'تسيير واقتصاد', f_lit: 'آداب وفلسفة', f_lang: 'لغات أجنبية', f_: 'غير محددة' },
+};
+const t = (k) => T[lang][k] ?? T.fr[k] ?? k;
+function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
+const data = { cfg: { niveaux: [], annonces: [], hidden: [], script: '', meets: [], items: [], meta: {} }, docs: [], drive: [], error: '', syncing: false };
 
 async function json(u) {
   const r = await fetch(u);
@@ -12,14 +23,10 @@ async function json(u) {
   if (!r.ok || !d) throw new Error((d && d.error) || 'Service indisponible (' + r.status + ')');
   return d;
 }
-// Affiche vite le site, puis ajoute le contenu Drive
 async function loadData(render) {
   const [c, u, s] = await Promise.allSettled([json('/api/config'), json('/api/sujets'), json('/drive.json')]);
-  if (c.value) data.cfg = c.value;
-  else {
-    data.error = c.reason.message;
-    data.cfg.niveaux = [{ id: 'term', name: 'Terminale', drive: [] }];
-  }
+  if (c.value) data.cfg = { ...data.cfg, ...c.value };
+  else { data.error = c.reason.message; data.cfg.niveaux = [{ id: 'term', name: 'Terminale', drive: [] }]; }
   data.docs = u.value || [];
   data.drive = s.value || [];
   data.syncing = !!data.cfg.script;
@@ -29,5 +36,17 @@ async function loadData(render) {
   data.syncing = false;
   render();
 }
-const allDocs = () => [...data.docs, ...data.drive].sort(recent);
+// Chapitre, étape, BAC, année et filière : réglages du professeur, sinon déduits du titre
+function infer(d) {
+  const m = data.cfg.meta[d.id] || {}, ti = String(d.title).toLowerCase();
+  const typeStep = { Cours: 'resume', 'Corrigé': 'corr', Exercices: 'exos', Sujet: 'exos' }[d.type];
+  const step = m.step || d.step || typeStep || (/corrig|correction|تصحيح|الحل/.test(ti) ? 'corr' : /r[ée]sum|ملخص|fiche|cours|درس/.test(ti) ? 'resume' : /vid[ée]o|فيديو|youtube/.test(ti) ? 'video' : 'exos');
+  const bac = m.bac !== undefined ? m.bac : d.bac ?? /bac(?![a-z])|بكالوريا|باك/.test(ti);
+  const year = m.year || d.year || (bac && (ti.match(/20[12]\d/) || [])[0]) || '';
+  const guess = /scientifi|exp[ée]rim|علوم/.test(ti) ? 'sci' : /tech|تقني/.test(ti) ? 'tech' : /gestion|تسيير/.test(ti) ? 'gest' : /lettre|philo|آداب/.test(ti) ? 'lit' : /langue|لغات/.test(ti) ? 'lang' : /math|رياض/.test(ti) ? 'math' : '';
+  const filiere = m.filiere || d.filiere || (bac ? guess : '');
+  const chapter = m.chapter !== undefined ? m.chapter : d.chapter ?? d.domaine ?? '';
+  return { ...d, step, bac, year, filiere, chapter };
+}
+const allDocs = () => [...data.docs, ...data.drive, ...data.cfg.items].map(infer).sort(recent);
 const isHidden = (d) => d.hidden || data.cfg.hidden.includes(d.id);

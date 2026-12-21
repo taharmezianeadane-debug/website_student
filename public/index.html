@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,59 +11,110 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><button id="menu" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><a class="brand" href="#"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a></header>
+<header class="top"><button id="menu">☰</button><a class="brand" href="#/"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><span class="sp"></span><button id="lang"></button></header>
 <div class="shade" id="shade" hidden></div>
-<aside class="drawer"><a class="brand" href="#"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><nav class="nav" id="nav"></nav></aside>
-<main class="wrap" id="app">Chargement…</main>
+<aside class="drawer"><nav class="nav" id="nav"></nav></aside>
+<main class="wrap" id="app"></main>
+<footer class="wrap"><small>© Tahar Learning</small></footer>
 <script src="/common.js"></script>
 <script>
-let q = '';
+let q = '', F = { y: '', f: '' };
 const route = () => location.hash.slice(2).split('/').map(decodeURIComponent);
-const noteCard = (a) => `<article class="card note"><small>${a.pin ? '📌 ' : ''}Annonce · ${day(a.date)} · ${esc(a.niveau || 'Tous les niveaux')}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p></article>`;
-const docCard = (d) => `<article class="card"><small>${esc([d.type || 'Sujet', d.niveau, d.domaine].filter(Boolean).join(' · '))} · ${day(d.date)}</small><h3 dir="auto">${esc(d.title)}</h3><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${safe(d.url)}">Consulter</a><button data-share="${esc(d.id)}">Partager</button></div></article>`;
-const feed = (items) => items.sort(recent).map((x) => (x.body ? noteCard(x) : docCard(x))).join('') || '<p>Rien à afficher pour le moment.</p>';
-const docs = () => allDocs().filter((d) => !isHidden(d));
-const notes = (n) => data.cfg.annonces.filter((a) => !n || !a.niveau || a.niveau === n);
-const list = (n, tab) => {
-  const s = docs().filter((d) => !n || d.niveau === n).filter((d) => `${d.title} ${d.domaine || ''}`.toLowerCase().includes(q.toLowerCase()));
-  if (tab === 'annonces') return feed(notes(n));
-  if (tab === 'sujets') return feed(s);
-  return feed([...(q ? [] : notes(n)), ...s].sort(recent).slice(0, n ? 200 : 20));
+const enc = encodeURIComponent;
+const svg = (b) => 'url(data:image/svg+xml,' + enc(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100'>${b}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + ')';
+const S = "fill='none' stroke='white' stroke-width='2'";
+const PAT = {
+  analyse: svg(`<path d='M0 50C50 -10 50 -10 100 50S150 110 200 50' ${S}/>`),
+  algebre: svg("<text x='8' y='38' font-size='26' fill='white' font-family='serif'>x² + y² = z²</text><text x='70' y='84' font-size='26' fill='white' font-family='serif'>∑ √ π ∞</text>"),
+  geo: svg(`<polygon points='20,85 60,15 100,85' ${S}/><circle cx='150' cy='50' r='32' ${S}/>`),
+  proba: svg("<g fill='white'><circle cx='25' cy='25' r='5'/><circle cx='75' cy='25' r='5'/><circle cx='50' cy='50' r='5'/><circle cx='25' cy='75' r='5'/><circle cx='75' cy='75' r='5'/><circle cx='150' cy='50' r='9'/></g>"),
+  grid: svg(`<path d='M0 0H200M0 50H200M0 100H200M0 0V100M100 0V100M200 0V100' ${S} stroke-width='1'/>`),
 };
+const kindOf = (s) => /analys|exponen|fonction|limite|d[ée]riv|int[ée]gr|تحليل|دال|دوال|أس|نهايات/i.test(s) ? 'analyse' : /alg|suite|complex|nombre|متتال|جبر|معقد/i.test(s) ? 'algebre' : /g[ée]om|vecteur|espace|هندس/i.test(s) ? 'geo' : /prob|stat|احتمال|إحصاء/i.test(s) ? 'proba' : 'grid';
+const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${logo ? '<img class="blogo" src="/logo.png" alt="">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
+const fresh = (d) => Date.now() - Date.parse(d) < 3 * 864e5;
+const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>` : '');
+const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);
+const notes = (n) => data.cfg.annonces.filter((a) => !n || !a.niveau || a.niveau === n).sort(recent);
+const ico = { resume: '📘', video: '▶️', exos: '✏️', corr: '✅' };
+const noteCard = (a) => `<article class="ann"><span class="ico">📢</span><div><small>${a.pin ? '📌 ' + t('pinned') + ' · ' : ''}${t('announcement')} · ${day(a.date)} · ${esc(a.niveau || t('allLevels'))} ${badge(a)}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p></div></article>`;
+const docCard = (d) => `<article class="card"><small>${ico[d.step]} ${t('s_' + d.step)}${d.bac ? ' · BAC ' + esc(d.year) : ''} · <bdi>${esc(d.niveau)}</bdi>${d.chapter ? ' · <bdi>' + esc(d.chapter) + '</bdi>' : ''} · ${day(d.date)} ${badge(d)}</small><h3 dir="auto">${esc(d.title)}</h3><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${safe(d.url)}">${t(d.step === 'video' ? 'watch' : 'open')}</a><button data-share="${esc(d.id)}">${t('share')}</button></div></article>`;
+const feed = (a) => a.map((x) => (x.body ? noteCard(x) : docCard(x))).join('') || `<p>${t('nothing')}</p>`;
+const grid = (a) => `<div class="grid">${a}</div>`;
 
+function meetHtml(level) {
+  const now = Date.now();
+  return data.cfg.meets.filter((m) => (!level || !m.niveau || m.niveau === level) && Date.parse(m.start) + 72e5 > now).sort((a, b) => a.start.localeCompare(b.start)).map((m) => {
+    const s = Date.parse(m.start), live = now >= s, left = Math.max(0, Math.floor((s - now) / 6e4));
+    const D = Math.floor(left / 1440), H = Math.floor((left % 1440) / 60), M = left % 60;
+    const cd = D ? `${D} ${t('d')} ${H} ${t('h')}` : H ? `${H} ${t('h')} ${M} ${t('min')}` : `${M} ${t('min')}`;
+    const when = new Date(m.start).toLocaleString(loc(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    return `<article class="meet"><div><span class="pill">${live ? '<i></i>' + t('live') : '🎥 ' + t('meet')}</span><h3 dir="auto">${esc(m.title)}</h3><small>${esc(m.niveau || t('allLevels'))} · ${when}</small>${live ? '' : `<p class="cd">${t('startsIn')} <b>${cd}</b></p>`}</div><a class="btn join" target="_blank" rel="noopener" href="${safe(m.url)}">${t('join')}</a></article>`;
+  }).join('');
+}
+
+const lvlDocs = (n) => docs().filter((d) => !n || d.niveau === n);
+const chapOf = (n) => { const m = {}; lvlDocs(n).forEach((d) => (m[d.chapter] = (m[d.chapter] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const textList = (n, tab) => {
+  const w = q.toLowerCase();
+  const s = lvlDocs(n).filter((d) => `${d.title} ${d.chapter}`.toLowerCase().includes(w));
+  return feed(tab === 'sujets' ? s : [...(q ? [] : notes(n)), ...s].sort(recent).slice(0, 40));
+};
+function bankPage(n) {
+  const B = lvlDocs(n).filter((d) => d.bac);
+  const ys = [...new Set(B.map((d) => d.year).filter(Boolean))].sort().reverse();
+  const opt = (v, cur, label) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label}</option>`;
+  return `<p>${t('bacSub')}</p><div class="filters"><select id="fy" aria-label="${t('year')}">${opt('', F.y, t('allYears'))}${ys.map((y) => opt(y, F.y, y)).join('')}</select><select id="ff">${opt('', F.f, t('allFil'))}${FIL.filter((f) => B.some((d) => d.filiere === f)).map((f) => opt(f, F.f, t('f_' + f))).join('')}</select></div><div id="blist">${bankList(n)}</div>`;
+}
+const bankList = (n) => {
+  const r = lvlDocs(n).filter((d) => d.bac && (!F.y || d.year === F.y) && (!F.f || d.filiere === F.f)).sort((a, b) => (b.year || '').localeCompare(a.year || '') || STEPS.indexOf(a.step) - STEPS.indexOf(b.step));
+  return r.length ? grid(r.map((d) => docCard(d) + '').join('')) : `<p>${t('nothing')}</p>`;
+};
+function chapterPage(n, c) {
+  const name = c === '_' ? '' : c, L = lvlDocs(n).filter((d) => d.chapter === name);
+  return banner(name || t('general'), n, kindOf(name), '#0645d8') + `<p><a href="#/n/${enc(n)}/chap">${t('back')}</a></p><h2>${t('path')}</h2><div class="path">${STEPS.map((s, i) => `<section class="step"><h3><span class="num">${i + 1}</span>${ico[s]} ${t('s_' + s)}</h3>${L.filter((d) => d.step === s).map(docCard).join('') || `<p class="empty">${t('soon')}</p>`}</section>`).join('')}</div>`;
+}
+function levelPage(n, tab, c) {
+  if (tab === 'chap' && c) return chapterPage(n, c);
+  const L = lvlDocs(n), tabs = [['tout', 'all'], ['chap', 'chapters'], ['sujets', 'sujets'], ['bac', 'bac'], ['annonces', 'notes']];
+  let body;
+  if (tab === 'chap') body = chapOf(n).length ? grid(chapOf(n).map(([name, k]) => `<a class="card" style="--c:#0645d8;--pat:${PAT[kindOf(name)]}" href="#/n/${enc(n)}/chap/${enc(name || '_')}"><div class="strip"></div><h3 dir="auto">${esc(name || t('general'))}</h3><small>${k} ${t('nDocs')}</small></a>`).join('')) : `<p>${t('noChap')}</p>`;
+  else if (tab === 'bac') body = bankPage(n);
+  else if (tab === 'annonces') body = feed(notes(n));
+  else body = `<div class="row"><input id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(q)}"></div><div id="list">${textList(n, tab)}</div>`;
+  const stats = `<div class="stats"><span>${L.length} ${t('nDocs')}</span><span>${chapOf(n).filter(([x]) => x).length} ${t('nChap')}</span></div>`;
+  const i = Math.max(0, data.cfg.niveaux.findIndex((l) => l.name === n));
+  return banner(n, t('tagline'), 'grid', color(i), false, stats) + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
+}
+function homePage() {
+  const D = docs();
+  const stats = `<div class="stats"><span>${D.length} ${t('nDocs')}</span><span>${new Set(D.map((d) => d.chapter).filter(Boolean)).size} ${t('nChap')}</span><span>${D.filter((d) => d.bac).length} ${t('nBac')}</span></div>`;
+  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)};--pat:${PAT.grid}" href="#/n/${enc(l.name)}"><div class="strip"></div><h3>${esc(l.name)}</h3><small>${D.filter((d) => d.niveau === l.name).length} ${t('nDocs')}</small></a>`).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
+}
 function render() {
-  const [kind, name, tab = 'tout'] = route();
-  const n = kind === 'n' ? name : '';
-  $('nav').innerHTML = `<a href="#/" ${n ? '' : 'aria-current="page"'}>Accueil</a>` + data.cfg.niveaux.map((l, i) =>
-    `<a style="--c:${color(i)}" href="#/n/${encodeURIComponent(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${esc(l.name)}</a>`).join('');
-  const state = (data.error ? `<div class="alert">${esc(data.error.split(' :')[0])}</div>` : '') + (data.syncing ? '<p><small>Synchronisation des sujets…</small></p>' : '');
-  const levels = `<h2>Niveaux disponibles</h2><div class="grid">${data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)}" href="#/n/${encodeURIComponent(l.name)}"><h3>${esc(l.name)}</h3><small>${docs().filter((d) => d.niveau === l.name).length} sujet(s) · ${data.cfg.annonces.filter((a) => a.niveau === l.name).length} annonce(s)</small></a>`).join('')}</div>`;
-  $('app').innerHTML = state + (n
-    ? `<h1>${esc(n)}</h1><div class="tabs">${[['tout', 'Tout'], ['sujets', 'Sujets'], ['annonces', 'Annonces']].map(([k, t]) => `<a href="#/n/${encodeURIComponent(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`
-    : `<img class="hero" src="/logo.png" alt="Logo Tahar Learning"><h1 style="text-align:center">Bienvenue sur Tahar Learning</h1>${levels}<h2>Activités récentes</h2>`)
-    + `<p class="row"><input id="q" type="search" placeholder="Rechercher un sujet" aria-label="Rechercher" value="${esc(q)}"><button data-page>Partager cette page</button></p><div id="list">${list(n, n ? tab : 'tout')}</div>`;
+  applyLang();
+  const [k, n, tab = 'tout', c] = route();
+  $('lang').textContent = t('lang'); $('menu').setAttribute('aria-label', t('menu'));
+  $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${color(i)}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${esc(l.name)}</a>`).join('') + `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>${t('bac')}</a>`;
+  const state = (data.error ? `<div class="alert">${t('err')}</div>` : '') + (data.syncing ? `<p><small>${t('sync')}</small></p>` : '');
+  const main = k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
+  $('app').innerHTML = state + main + `<p><button data-page>${t('sharePage')}</button></p>`;
 }
 async function share(title, url) {
-  try {
-    if (navigator.share) await navigator.share({ title, url });
-    else { await navigator.clipboard.writeText(url); alert('Lien copié'); }
-  } catch {}
+  try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); alert(t('copied')); } } catch {}
 }
-function menu(open) {
-  document.body.classList.toggle('open', open);
-  $('shade').hidden = !open;
-  $('menu').setAttribute('aria-expanded', open);
-}
+const menu = (o) => { document.body.classList.toggle('open', o); $('shade').hidden = !o; };
 $('menu').onclick = () => menu(true);
 $('shade').onclick = () => menu(false);
 $('nav').onclick = () => menu(false);
+$('lang').onclick = () => { lang = lang === 'ar' ? 'fr' : 'ar'; try { localStorage.setItem('lang', lang); } catch {} render(); };
 addEventListener('keydown', (e) => e.key === 'Escape' && menu(false));
-addEventListener('hashchange', () => { q = ''; render(); scrollTo(0, 0); });
-$('app').addEventListener('input', (e) => {
-  if (e.target.id !== 'q') return;
-  q = e.target.value;
-  const [kind, name, tab = 'tout'] = route();
-  $('list').innerHTML = list(kind === 'n' ? name : '', tab);
+addEventListener('hashchange', () => { q = ''; F = { y: '', f: '' }; render(); scrollTo(0, 0); });
+$('app').addEventListener('input', (e) => { if (e.target.id === 'q') { q = e.target.value; const [, n, tab] = route(); $('list').innerHTML = textList(n, tab); } });
+$('app').addEventListener('change', (e) => {
+  if (e.target.id !== 'fy' && e.target.id !== 'ff') return;
+  F[e.target.id === 'fy' ? 'y' : 'f'] = e.target.value;
+  const [k, n] = route(); $('blist').innerHTML = bankList(k === 'n' ? n : '');
 });
 $('app').addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -72,7 +123,8 @@ $('app').addEventListener('click', (e) => {
   const d = allDocs().find((x) => x.id === b.dataset.share);
   if (d) share(d.title, d.url);
 });
-loadData(render);
+setInterval(() => { const e = $('meets'), [k, n] = route(); if (e) e.innerHTML = meetHtml(k === 'n' ? n : ''); }, 30000);
+applyLang(); render(); loadData(render);
 </script>
 </body>
 </html>
