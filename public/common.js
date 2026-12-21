@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const day = (d) => new Date(d).toLocaleDateString('fr-FR');
 const safe = (u) => (/^https:\/\//.test(u) ? esc(u) : '#');
-const color = (i) => ['#1f4fd1', '#0f8f7a', '#c2571a', '#8b3fc4', '#b3264a'][i % 5];
+const color = (i) => ['#0645d8', '#0f8f7a', '#c2571a', '#8b3fc4', '#b3264a'][i % 5];
 const recent = (a, b) => (b.pin | 0) - (a.pin | 0) || b.date.localeCompare(a.date);
 const data = { cfg: { niveaux: [], annonces: [], hidden: [], script: '' }, docs: [], drive: [], error: '', syncing: false };
 

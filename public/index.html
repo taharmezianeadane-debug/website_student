@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tahar Learning</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><button id="menu" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><a class="brand" href="#"><img src="/icon.svg" alt="" width="36" height="36">Tahar Learning</a></header>
+<header class="top"><button id="menu" aria-label="Ouvrir le menu" aria-expanded="false">☰</button><a class="brand" href="#"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a></header>
 <div class="shade" id="shade" hidden></div>
-<aside class="drawer"><a class="brand" href="#"><img src="/icon.svg" alt="" width="36" height="36">Tahar Learning</a><nav class="nav" id="nav"></nav></aside>
+<aside class="drawer"><a class="brand" href="#"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><nav class="nav" id="nav"></nav></aside>
 <main class="wrap" id="app">Chargement…</main>
 <script src="/common.js"></script>
 <script>
@@ -39,7 +40,7 @@ function render() {
   const levels = `<h2>Niveaux disponibles</h2><div class="grid">${data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)}" href="#/n/${encodeURIComponent(l.name)}"><h3>${esc(l.name)}</h3><small>${docs().filter((d) => d.niveau === l.name).length} sujet(s) · ${data.cfg.annonces.filter((a) => a.niveau === l.name).length} annonce(s)</small></a>`).join('')}</div>`;
   $('app').innerHTML = state + (n
     ? `<h1>${esc(n)}</h1><div class="tabs">${[['tout', 'Tout'], ['sujets', 'Sujets'], ['annonces', 'Annonces']].map(([k, t]) => `<a href="#/n/${encodeURIComponent(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`
-    : `<h1>Bienvenue sur Tahar Learning</h1>${levels}<h2>Activités récentes</h2>`)
+    : `<img class="hero" src="/logo.png" alt="Logo Tahar Learning"><h1 style="text-align:center">Bienvenue sur Tahar Learning</h1>${levels}<h2>Activités récentes</h2>`)
     + `<p class="row"><input id="q" type="search" placeholder="Rechercher un sujet" aria-label="Rechercher" value="${esc(q)}"><button data-page>Partager cette page</button></p><div id="list">${list(n, n ? tab : 'tout')}</div>`;
 }
 async function share(title, url) {
