@@ -63,3 +63,18 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 .filters{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:10px 0}
 @media(min-width:900px){.path{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.banner::before,.strip::before,.pill i{animation:none}}
+
+/* Cartes des niveaux et décorations */
+.lvl{position:relative;display:flex;flex-direction:column;gap:6px;text-decoration:none;background:#fff;border:1px solid var(--l);border-radius:16px;padding:0 14px 14px;overflow:hidden;box-shadow:0 10px 24px -16px var(--c);transition:transform .2s}
+.lvl:hover{transform:translateY(-3px)}
+.strip.tall{height:96px;margin:0 -14px 30px;border-radius:0;background:linear-gradient(135deg,var(--c),#061150)}
+.strip.tall::before{opacity:.5}
+.lico{position:absolute;top:66px;inset-inline-start:14px;width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:1.9rem;font-weight:800;color:var(--c);box-shadow:0 6px 16px -6px #0006}
+.lvl h3{margin:14px 0 0;font-size:1.2rem}
+.mini{display:flex;gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--m)}
+.meter{height:7px;border-radius:7px;background:var(--l);overflow:hidden}.meter i{display:block;height:100%;background:var(--c);border-radius:7px}
+.go{margin-top:6px;align-self:flex-start;background:var(--c);color:#fff;border-radius:10px;padding:8px 16px;font-weight:800}
+.deco{position:absolute;font-style:normal;font-weight:800;font-size:1.7rem;color:#fff;opacity:.28;animation:floaty 7s ease-in-out infinite;pointer-events:none}
+.banner .deco{font-size:2.4rem;opacity:.16}
+@keyframes floaty{50%{transform:translateY(-10px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.deco{animation:none}.lvl{transition:none}}

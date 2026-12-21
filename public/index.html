@@ -30,8 +30,9 @@ const PAT = {
   proba: svg("<g fill='white'><circle cx='25' cy='25' r='5'/><circle cx='75' cy='25' r='5'/><circle cx='50' cy='50' r='5'/><circle cx='25' cy='75' r='5'/><circle cx='75' cy='75' r='5'/><circle cx='150' cy='50' r='9'/></g>"),
   grid: svg(`<path d='M0 0H200M0 50H200M0 100H200M0 0V100M100 0V100M200 0V100' ${S} stroke-width='1'/>`),
 };
+const DECO = '<i class="deco" style="inset-inline-start:8%;top:14%">π</i><i class="deco" style="inset-inline-start:42%;top:50%;animation-delay:-2s">∑</i><i class="deco" style="inset-inline-end:10%;top:8%;animation-delay:-4s">∫</i><i class="deco" style="inset-inline-end:30%;top:55%;animation-delay:-6s">√</i>';
 const kindOf = (s) => /analys|exponen|fonction|limite|d[ée]riv|int[ée]gr|تحليل|دال|دوال|أس|نهايات/i.test(s) ? 'analyse' : /alg|suite|complex|nombre|متتال|جبر|معقد/i.test(s) ? 'algebre' : /g[ée]om|vecteur|espace|هندس/i.test(s) ? 'geo' : /prob|stat|احتمال|إحصاء/i.test(s) ? 'proba' : 'grid';
-const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${logo ? '<img class="blogo" src="/logo.png" alt="">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
+const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${DECO}${logo ? '<img class="blogo" src="/logo.png" alt="">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
 const fresh = (d) => Date.now() - Date.parse(d) < 3 * 864e5;
 const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>` : '');
 const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);
@@ -86,10 +87,16 @@ function levelPage(n, tab, c) {
   const i = Math.max(0, data.cfg.niveaux.findIndex((l) => l.name === n));
   return banner(n, t('tagline'), 'grid', color(i), false, stats) + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
 }
+const iconOf = (s) => (/info|asd|algo|prog/i.test(s) ? '💻' : /analys|math/i.test(s) ? '∫' : /terminal|bac|3as/i.test(s) ? '🎓' : /1as|2as/i.test(s) ? '📐' : '📚');
+function levelCard(l, i, D) {
+  const L = D.filter((d) => d.niveau === l.name), nw = L.filter((d) => Date.now() - Date.parse(d.date) < 7 * 864e5).length, pct = L.length ? Math.round((nw / L.length) * 100) : 0;
+  const ch = new Set(L.map((d) => d.chapter).filter(Boolean)).size;
+  return `<a class="lvl" style="--c:${color(i)};--pat:${PAT[kindOf(l.name)]}" href="#/n/${enc(l.name)}"><div class="strip tall">${DECO}</div><span class="lico">${iconOf(l.name)}</span><h3 dir="auto">${esc(l.name)}</h3><div class="mini"><span>📄 ${L.length} ${t('nDocs')}</span><span>📘 ${ch} ${t('nChap')}</span></div><div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% ${t('newPct')}</small><span class="go">${t('enter')} ${lang === 'ar' ? '←' : '→'}</span></a>`;
+}
 function homePage() {
   const D = docs();
   const stats = `<div class="stats"><span>${D.length} ${t('nDocs')}</span><span>${new Set(D.map((d) => d.chapter).filter(Boolean)).size} ${t('nChap')}</span><span>${D.filter((d) => d.bac).length} ${t('nBac')}</span></div>`;
-  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => `<a class="card" style="--c:${color(i)};--pat:${PAT.grid}" href="#/n/${enc(l.name)}"><div class="strip"></div><h3>${esc(l.name)}</h3><small>${D.filter((d) => d.niveau === l.name).length} ${t('nDocs')}</small></a>`).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
+  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + `<div id="meets">${meetHtml('')}</div><h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) + `<h2>${t('recent')}</h2>` + feed([...notes(''), ...D].sort(recent).slice(0, 12)) + `<p><a class="btn" href="#/bac">${t('bac')}</a></p>`;
 }
 function render() {
   applyLang();
