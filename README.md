@@ -1,4 +1,4 @@
-# Tahar.Math.Academy — déploiement sur Vercel
+# Tahar Learning — déploiement sur Vercel
 
 ## 1. Mettre le projet en ligne
 - Pousse ce dossier sur GitHub, puis sur vercel.com : **Add New → Project → Import** (framework : *Other*).
