@@ -44,7 +44,7 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 .banner{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;padding:22px 18px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,var(--c),#061150)}
 .banner::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--pat);background-size:200px 100px;opacity:.28;animation:drift 40s linear infinite}
 @keyframes drift{to{background-position:200px 100px}}
-.banner h1{margin:0 0 4px}.banner p{margin:0;opacity:.9}.blogo{width:84px;background:#fff;border-radius:14px;padding:6px;margin-bottom:10px;display:block}
+.banner h1{margin:0 0 4px}.banner p{margin:0;opacity:.9}.blogo{width:84px;height:auto;background:#fff;border-radius:14px;padding:6px;margin-bottom:10px;display:block}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.stats span{background:#ffffff26;border-radius:10px;padding:6px 12px;font-weight:700}
 .strip{height:52px;margin:-14px -14px 10px;border-radius:9px 9px 0 0;position:relative;overflow:hidden;isolation:isolate;background:var(--c)}
 .strip::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--pat);background-size:200px 100px;opacity:.35;animation:drift 30s linear infinite}
@@ -125,3 +125,28 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 #toasts{position:fixed;inset-inline:12px;bottom:14px;z-index:50;display:grid;gap:8px;justify-items:center;pointer-events:none}
 .toast{pointer-events:auto;display:flex;gap:12px;align-items:center;background:#10213f;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0004;animation:pop .25s;max-width:min(440px,100%)}
 .toast.bad{background:#b42323}.toast button{background:#fff;color:#0645d8;border:0;border-radius:8px;padding:4px 10px;font-weight:700}
+
+/* Mobile : confort tactile, encoche, bannières compactes */
+.top{padding-top:max(8px,env(safe-area-inset-top));padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.wrap{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+button,.btn,.tabs a,select,input{min-height:44px}
+html{-webkit-text-size-adjust:100%}
+.meet h3,.meet small,.meet p,.ann h3,.fbody h3{text-align:start}
+@media (max-width:560px){
+  .wrap{padding:12px 12px 32px}
+  .banner{padding:16px 14px;margin-bottom:12px}
+  .banner:has(.blogo){display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+  .banner:has(.blogo)>*{grid-column:1/-1}
+  .banner:has(.blogo)>.blogo{grid-column:1;grid-row:1;width:64px;margin:0}
+  .banner:has(.blogo)>h1{grid-column:2;grid-row:1;font-size:1.25rem;margin:0}
+  .banner h1{font-size:1.35rem;line-height:1.3}
+  .stats{gap:6px;margin-top:10px}.stats span{padding:4px 10px;font-size:.85rem}
+  .meet{flex-direction:column;align-items:stretch;padding:14px}
+  .meet .row{display:flex;flex-direction:column;gap:8px}
+  .meet .join,.meet .cal{width:100%;text-align:center;justify-content:center}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs a{white-space:nowrap;flex:none}
+  .acts .btn,.acts button{flex:1 1 auto;text-align:center}
+  .flinks li>*{flex:1 1 auto;text-align:center}
+}
+[dir=rtl] .meet h3,[dir=rtl] .ann h3,[dir=rtl] .fbody h3,[dir=rtl] .lvl h3{text-align:right}
+[dir=ltr] .meet h3,[dir=ltr] .ann h3,[dir=ltr] .fbody h3,[dir=ltr] .lvl h3{text-align:left}
