@@ -15,7 +15,7 @@ const T = {
 };
 const t = (k) => T[lang][k] ?? T.fr[k] ?? k;
 function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
-const data = { cfg: { niveaux: [], annonces: [], hidden: [], script: '', meets: [], items: [], meta: {}, settings: {} }, docs: [], drive: [], error: '', syncing: false };
+const data = { cfg: { niveaux: [], annonces: [], hidden: [], script: '', meets: [], items: [], meta: {}, insc: {}, formations: [], counts: {} }, docs: [], drive: [], error: '', syncing: false };
 
 async function json(u) {
   const r = await fetch(u);

@@ -47,14 +47,13 @@ const noteRow = (a) => `<article class="card note"><small>${a.pin ? '📌 ' : ''
 const meetRow = (m) => `<article class="card"><small>🎥 ${new Date(m.start).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })} · ${esc(m.niveau || 'Tous les niveaux')}</small><h3 dir="auto">${esc(m.title)}</h3><div class="row"><a class="btn" target="_blank" rel="noopener" href="${safe(m.url)}">Ouvrir le lien</a><button class="danger" data-action="meet-del" data-id="${esc(m.id)}">Supprimer</button></div></article>`;
 const noteForm = (level) => {
   const a = data.cfg.annonces.find((x) => x.id === edit) || { niveau: level };
-  return `<form class="card" id="wa" data-action="note-save"><h3>${edit ? 'Modifier l’annonce' : 'Nouvelle annonce'}</h3><input type="hidden" name="id" value="${esc(edit)}"><label>Titre<input name="title" required maxlength="150" value="${esc(a.title)}"></label><label>Niveau<select name="niveau">${levels(a.niveau, 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000">${esc(a.body)}</textarea></label><label><span><input type="checkbox" name="pin" ${a.pin ? 'checked' : ''}> Épingler en haut</span></label><div class="row"><button class="pri">${edit ? 'Enregistrer' : 'Publier sur le site'}</button><button type="button" data-wa>Envoyer sur WhatsApp</button></div></form>`;
+  return `<form class="card" id="wa" data-action="note-save"><h3>${edit ? 'Modifier l’annonce' : 'Nouvelle annonce'}</h3><input type="hidden" name="id" value="${esc(edit)}"><label>Titre<input name="title" required maxlength="150" value="${esc(a.title)}"></label><label>Niveau<select name="niveau">${levels(a.niveau, 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000">${esc(a.body)}</textarea></label><label><span><input type="checkbox" name="pin" ${a.pin ? 'checked' : ''}> Épingler en haut</span></label><div class="row"><button class="pri">${edit ? 'Enregistrer' : 'Publier sur le site'}</button></div></form>`;
 };
 
 const views = {
   accueil: () => {
     const A = allDocs(), V = A.filter((d) => !isHidden(d)), todo = [];
     if (!data.cfg.script) todo.push(['Synchronisation Drive non activée', 'parametres']);
-    if (!data.cfg.settings.whatsapp) todo.push(['Lien WhatsApp non renseigné', 'parametres']);
     if (V.some((d) => !d.chapter)) todo.push([V.filter((d) => !d.chapter).length + ' contenu(s) sans chapitre', 'contenus/chapitres']);
     data.cfg.niveaux.filter((l) => !l.drive.length).forEach((l) => todo.push(['Niveau ' + l.name + ' sans Drive relié', 'niveau/' + l.id]));
     return `<h1>Accueil</h1>${stats([['Contenus visibles', V.length], ['Niveaux', data.cfg.niveaux.length], ['Cours à venir', upcoming().length], ['Annonces', data.cfg.annonces.length]])}<h2>Actions rapides</h2><div class="row"><a class="btn pri" href="#communication">+ Annonce</a><a class="btn" href="#communication/cours">+ Cours en ligne</a><a class="btn" href="#contenus/ajouter">+ Contenu</a></div>${todo.length ? '<h2>À faire</h2>' + todo.map(([x, h]) => `<div class="todo"><span>${esc(x)}</span><a class="btn" href="#${h}">Régler</a></div>`).join('') : '<p>✅ Tout est en ordre.</p>'}`;
@@ -70,8 +69,7 @@ const views = {
   meets: () => `<h1>Cours en ligne</h1><form class="card" data-action="meet-add"><label>Titre<input name="title" required maxlength="150" placeholder="Ex : Fonction exponentielle"></label><label>Niveau<select name="niveau">${levels('', 'Tous les niveaux')}</select></label><label>Date et heure<input name="start" type="datetime-local" required></label><label>Lien Google Meet<input name="url" type="url" required placeholder="https://meet.google.com/…"></label><button class="pri">Publier le cours</button></form><h2>À venir</h2>${upcoming().sort((a, b) => a.start.localeCompare(b.start)).map(meetRow).join('') || '<p>Aucun cours prévu. Un cours disparaît du site 2 h après son début.</p>'}`,
   documents: () => `<h1>Contenus</h1><div class="filters"><input data-f="q" type="search" placeholder="Rechercher" value="${esc(flt.q)}"><select data-f="n">${levels(flt.n, 'Tous les niveaux')}</select><select data-f="s">${sel(STEPS.map((s) => [s, LBL[s]]), flt.s, 'Toutes les étapes')}</select></div><div id="docs">${docList()}</div>`,
   chapitres: () => { const by = {}; allDocs().forEach((d) => { const k = d.niveau + '||' + d.chapter; (by[k] = by[k] || { n: d.niveau, c: d.chapter, ids: [] }).ids.push(d.id); }); return `<h1>Chapitres</h1><p><small>Renommer un chapitre le change pour tous ses contenus. Un contenu sans chapitre se range en lui donnant un nom.</small></p>${Object.values(by).sort((a, b) => a.n.localeCompare(b.n)).map((g) => `<form class="card" data-action="chapter-rename"><small>${esc(g.n)} · ${g.ids.length} contenu(s)${g.c ? '' : ' · sans chapitre'}</small><input type="hidden" name="ids" value="${esc(g.ids.join(','))}"><label>Nom du chapitre<input name="to" list="chaps" maxlength="80" value="${esc(g.c)}"></label><button class="pri">Enregistrer</button></form>`).join('') || '<p>Aucun contenu.</p>'}`; },
-  notifications: () => `<h1>Messages WhatsApp</h1><p><small>Écrivez un message : publiez-le sur le site, ou envoyez-le sur WhatsApp à un groupe ou un contact.</small></p><form class="card" id="wa" data-action="note-save"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau">${levels('', 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000"></textarea></label><div class="row"><button class="pri">Publier sur le site</button><button type="button" data-wa>Envoyer sur WhatsApp</button></div></form>`,
-  parametres: () => `<h1>Paramètres</h1><form class="card" data-action="settings"><label>Lien WhatsApp des élèves<input name="whatsapp" value="${esc(data.cfg.settings.whatsapp)}" placeholder="https://chat.whatsapp.com/… ou https://whatsapp.com/channel/…"></label><p><small>Créez un groupe ou une chaîne WhatsApp, copiez son lien d’invitation et collez-le ici : un bouton vert apparaît pour les élèves.</small></p><button class="pri">Enregistrer</button></form>`,
+  notifications: () => `<h1>Messages WhatsApp</h1><p><small>Écrivez un message : publiez-le sur le site, ou envoyez-le sur WhatsApp à un groupe ou un contact.</small></p><form class="card" id="wa" data-action="note-save"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau">${levels('', 'Tous les niveaux')}</select></label><label>Message<textarea name="body" rows="4" required maxlength="2000"></textarea></label><div class="row"><button class="pri">Publier sur le site</button></div></form>`,
   publier: () => `<h1>Ajouter un contenu</h1><h2>Un lien (vidéo YouTube, fichier Drive…)</h2><form class="card" data-action="item-add"><label>Titre<input name="title" required maxlength="150"></label><label>Lien<input name="url" type="url" required placeholder="https://…"></label><label>Niveau<select name="niveau">${levels('')}</select></label><label>Chapitre<input name="chapter" list="chaps" maxlength="80"></label><label>Étape<select name="step">${stepSel('exos')}</select></label>${tagFields()}<button class="pri">Ajouter</button></form><h2>Un fichier (4 Mo maximum)</h2><form class="card" id="add"><label>Titre<input name="title" required maxlength="150"></label><label>Niveau<select name="niveau">${levels('')}</select></label><label>Chapitre<input name="domaine" list="chaps" maxlength="60"></label><label>Type<select name="type"><option>Sujet</option><option>Corrigé</option><option>Cours</option><option>Exercices</option></select></label><label>Fichier<input id="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.png,.jpg,.jpeg"></label><button class="pri">Publier</button></form>`,
   reglages: () => `<h1>Synchronisation Drive</h1><div class="card"><p><b>${data.cfg.script ? 'Activée' : 'Non activée'}</b>. À faire une seule fois :</p><ol><li>Ouvrez <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → Nouveau projet.</li><li>Collez <a href="/drive-script.txt" target="_blank">ce code</a>.</li><li>Déployer → Application Web : exécuter en tant que « Moi », accès « Tout le monde ».</li><li>Collez ci-dessous l’URL obtenue.</li></ol><p><small>Les PDF des dossiers reliés deviennent publics. Un nom commençant par « _ » reste privé.</small></p></div><form class="card" data-action="script"><label>URL du script<input name="url" value="${esc(data.cfg.script)}" placeholder="https://script.google.com/macros/s/…/exec"></label><button class="pri">Enregistrer</button></form>`,
 };
@@ -85,7 +83,7 @@ let flt = { n: '', s: '', q: '' };
 const docList = () => { const L = allDocs().filter((d) => (!flt.n || d.niveau === flt.n) && (!flt.s || d.step === flt.s) && (!flt.q || d.title.toLowerCase().includes(flt.q.toLowerCase()))); return `<p><small>${L.length} contenu(s)</small></p>` + (L.map(docRow).join('') || '<p>Aucun contenu.</p>'); };
 function render() {
   const [v, id] = route();
-  $('nav').innerHTML = NAV.map(([k, x], i) => `<a style="--c:${color(i)}" href="#${k}" ${k === v || (k === 'niveaux' && v === 'niveau') ? 'aria-current="page"' : ''}>${x}</a>`).join('') + '<a href="/">Voir le site</a><a href="#sortir">Déconnexion</a>';
+  $('nav').innerHTML = NAV.map(([k, x], i) => `<a style="--c:${color(i)}" href="#${k}" ${k === v || (k === 'contenus' && v === 'niveau') ? 'aria-current="page"' : ''}>${x}</a>`).join('') + '<a href="/">Voir le site</a><a href="#sortir">Déconnexion</a>';
   if (v === 'sortir') { sessionStorage.removeItem('adm'); location.href = '/admin'; return; }
   const chaps = [...new Set(allDocs().map((d) => d.chapter).filter(Boolean))];
   $('app').innerHTML = `<datalist id="chaps">${chaps.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>` + (data.error ? `<div class="alert" role="alert">${esc(data.error)}</div>` : '') + (data.syncing ? '<p><small>Synchronisation Drive…</small></p>' : '') + (views[v] || views.accueil)(id);
@@ -115,6 +113,7 @@ $('login').addEventListener('submit', async (e) => {
 $('app').addEventListener('input', (e) => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; $('docs').innerHTML = docList(); } else dirty = true; });
 $('app').addEventListener('change', (e) => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; $('docs').innerHTML = docList(); } });
 $('app').addEventListener('submit', async (e) => {
+  if (e.target.dataset.action === 'formation-save') return;
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (f.id !== 'add') {
@@ -130,9 +129,8 @@ $('app').addEventListener('submit', async (e) => {
 });
 $('app').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b || b.dataset.rs || b.dataset.rdel || b.id === 'csv') return;
   const d = b.dataset;
-  if ('wa' in d) { const f = new FormData($('wa')), x = '📢 ' + f.get('title') + '\n\n' + f.get('body') + '\n\n' + location.origin; return window.open('https://wa.me/?text=' + encodeURIComponent(x), '_blank', 'noopener'); }
   if (d.edit) { edit = d.edit; dirty = false; if (route()[0] !== 'niveau') location.hash = 'communication'; render(); scrollTo(0, 0); }
   else if (d.file && confirm('Supprimer ce fichier ?')) { if (await send('/api/admin?id=' + encodeURIComponent(d.file), { method: 'DELETE', headers: {} })) await loadData(refresh); }
   else if (d.action && (!d.action.endsWith('-del') || confirm('Supprimer ?'))) config({ action: d.action, id: d.id });
@@ -140,5 +138,6 @@ $('app').addEventListener('click', async (e) => {
 addEventListener('hashchange', () => { dirty = false; if (!['communication', 'niveau'].includes(route()[0])) edit = ''; render(); scrollTo(0, 0); });
 if (pwd) fetch('/api/admin', { headers: H() }).then((r) => r.ok && enter());
 </script>
+<script src="/admin2.js"></script>
 </body>
 </html>

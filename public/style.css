@@ -94,3 +94,31 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 @keyframes flow{50%{background-position:100% 50%}}@keyframes shine{60%,100%{transform:translateX(120%)}}
 @keyframes bob{50%{transform:translateY(-3px)}}@keyframes glow{70%{box-shadow:0 0 0 14px #ff3b5c00}}@keyframes ring{0%{box-shadow:0 0 0 0 #fffa}100%{box-shadow:0 0 0 16px #fff0}}
 @media(prefers-reduced-motion:reduce){.meet,.meet::after,.meet .pill,.meet.live,.meet.live .join{animation:none}}
+
+/* Formations & inscriptions */
+.fcard{background:#fff;border:1px solid #dfe6f3;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #0645d812;display:flex;flex-direction:column}
+.fimg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef3ff}
+.fimg.ph{position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--c,#0645d8),#6d8cff);color:#fff;font-size:3rem}
+.fbody{padding:14px;display:grid;gap:6px}.fbody h3{margin:0}
+.st-open{background:#e3f8ea;color:#12713a}.st-full{background:#fdecec;color:#b42323}.st-ended{background:#eceff4;color:#5b6474}
+.fdetail{display:grid;gap:12px}.fdetail .fimg{border-radius:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0}
+.facts div{background:#f4f7ff;border-radius:12px;padding:10px}.facts dt{font-size:.8rem;color:#5b6474}.facts dd{margin:2px 0 0;font-weight:700}
+.flinks{list-style:none;padding:0;display:grid;gap:8px}.flinks li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid #dfe6f3;border-radius:12px;padding:10px}
+.flinks li>a:first-child{flex:1 1 100%;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.regcta{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:18px 0;padding:18px;border-radius:18px;color:#fff;text-decoration:none;background:linear-gradient(120deg,#0645d8,#7b3fe4,#0aa56b);background-size:200% 200%;animation:regbg 8s ease infinite}
+.regcta h3{margin:6px 0 0;color:#fff}.regcta b{background:#fff;color:#0645d8;border-radius:999px;padding:8px 16px}
+.regcta .pill{background:#ffffff30;color:#fff}.regcta .pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4dffa6;margin-inline-end:6px;animation:pulse 1.4s infinite}
+@keyframes regbg{50%{background-position:100% 50%}}
+.signup{display:grid;gap:12px;max-width:560px}.signup label{display:grid;gap:4px;font-weight:700}
+.signup input,.signup select,.signup textarea{font:inherit;padding:10px;border:1px solid #c9d4ea;border-radius:10px;width:100%;box-sizing:border-box}
+.chk{display:flex!important;grid-template-columns:none;gap:8px;align-items:flex-start;font-weight:400!important}.chk input{width:auto}
+.signup .hp,.hp{padding:0!important;border:0!important;position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+#smsg{color:#b42323;margin:0}
+.closed,.thanks{text-align:center;padding:28px 12px}.lock{font-size:3.5rem;animation:sway 2.4s ease-in-out infinite}
+.ok{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:#12a150;color:#fff;font-size:2.4rem;display:grid;place-items:center;animation:pop .5s}
+@keyframes sway{50%{transform:rotate(-12deg)}}@keyframes pop{from{transform:scale(0)}}
+.card.on{border-inline-start:5px solid #12a150}.card.off{border-inline-start:5px solid #d33}
+@media (prefers-reduced-motion:reduce){.regcta,.lock,.ok{animation:none}}
+@media (max-width:560px){#reg{display:none!important}}

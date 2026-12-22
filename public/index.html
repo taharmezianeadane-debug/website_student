@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><button id="menu">☰</button><a class="brand" href="#/"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><span class="sp"></span><button id="lang"></button></header>
+<header class="top"><button id="menu">☰</button><a class="brand" href="#/"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><span class="sp"></span><a id="reg" class="btn pri" href="#/inscription" hidden></a><button id="lang"></button></header>
 <div class="shade" id="shade" hidden></div>
 <aside class="drawer"><nav class="nav" id="nav"></nav></aside>
 <main class="wrap" id="app"></main>
 <footer class="wrap"><small>© Tahar Learning</small></footer>
 <script src="/common.js"></script>
+<script src="/student2.js"></script>
 <script>
 let q = '', F = { y: '', f: '' };
 const route = () => location.hash.slice(2).split('/').map(decodeURIComponent);
@@ -38,7 +39,7 @@ const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>`
 const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);
 const notes = (n) => data.cfg.annonces.filter((a) => !n || !a.niveau || a.niveau === n).sort(recent);
 const ico = { resume: '📘', video: '▶️', exos: '✏️', corr: '✅' };
-const noteCard = (a) => `<article class="ann"><span class="ico">📢</span><div><small>${a.pin ? '📌 ' + t('pinned') + ' · ' : ''}${t('announcement')} · ${day(a.date)} · ${esc(a.niveau || t('allLevels'))} ${badge(a)}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${enc('📢 ' + a.title + '\n\n' + a.body + '\n\n' + location.origin)}">${t('waShare')}</a></div></article>`;
+const noteCard = (a) => `<article class="ann"><span class="ico">📢</span><div><small>${a.pin ? '📌 ' + t('pinned') + ' · ' : ''}${t('announcement')} · ${day(a.date)} · ${esc(a.niveau || t('allLevels'))} ${badge(a)}</small><h3 dir="auto">${esc(a.title)}</h3><p dir="auto">${esc(a.body)}</p></div></article>`;
 const docCard = (d) => `<article class="card"><small>${ico[d.step]} ${t('s_' + d.step)}${d.bac ? ' · BAC ' + esc(d.year) : ''} · <bdi>${esc(d.niveau)}</bdi>${d.chapter ? ' · <bdi>' + esc(d.chapter) + '</bdi>' : ''} · ${day(d.date)} ${badge(d)}</small><h3 dir="auto">${esc(d.title)}</h3><div class="row"><a class="btn pri" target="_blank" rel="noopener" href="${safe(d.url)}">${t(d.step === 'video' ? 'watch' : 'open')}</a><button data-share="${esc(d.id)}">${t('share')}</button></div></article>`;
 const feed = (a) => a.map((x) => (x.body ? noteCard(x) : docCard(x))).join('') || `<p>${t('nothing')}</p>`;
 const grid = (a) => `<div class="grid">${a}</div>`;
@@ -54,7 +55,7 @@ function meetHtml(level) {
   }).join('');
 }
 
-const waBtn = () => (data.cfg.settings && data.cfg.settings.whatsapp ? `<p><a class="btn wa" target="_blank" rel="noopener" href="${safe(data.cfg.settings.whatsapp)}">🟢 ${t('wa')}</a></p>` : '');
+const waBtn = () => '';
 const newNotes = () => { const n = notes('').slice(0, 4); return n.length ? `<h2>${t('newNotes')}</h2>` + n.map(noteCard).join('') : ''; };
 const ics = (m) => { const f = (x) => new Date(x).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); return 'data:text/calendar;charset=utf-8,' + enc(['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:' + m.id + '@tahar-learning', 'DTSTAMP:' + f(Date.now()), 'DTSTART:' + f(m.start), 'DTEND:' + f(Date.parse(m.start) + 36e5), 'SUMMARY:' + m.title.replace(/[\r\n,;]/g, ' '), 'DESCRIPTION:' + m.url, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')); };
 const lvlDocs = (n) => docs().filter((d) => !n || d.niveau === n);
@@ -99,15 +100,15 @@ function levelCard(l, i, D) {
 function homePage() {
   const D = docs();
   const stats = `<div class="stats"><span>${D.length} ${t('nDocs')}</span><span>${new Set(D.map((d) => d.chapter).filter(Boolean)).size} ${t('nChap')}</span><span>${D.filter((d) => d.bac).length} ${t('nBac')}</span></div>`;
-  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + waBtn() + `<div id="meets">${meetHtml('')}</div>${newNotes()}<h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) ;
+  return banner(t('welcome'), t('tagline'), 'analyse', '#0645d8', true, stats) + waBtn() + `<div id="meets">${meetHtml('')}</div>${newNotes()}<h2>${t('levels')}</h2>` + grid(data.cfg.niveaux.map((l, i) => levelCard(l, i, D)).join('')) + homeExtras() ;
 }
 function render() {
   applyLang();
   const [k, n, tab = 'tout', c] = route();
   $('lang').textContent = t('lang'); $('menu').setAttribute('aria-label', t('menu'));
-  $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${color(i)}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${esc(l.name)}</a>`).join('') + `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>${t('bac')}</a>`;
+  $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${color(i)}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${esc(l.name)}</a>`).join('') + `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>${t('bac')}</a>` + navExtra(k);
   const state = (data.error ? `<div class="alert">${t('err')}</div>` : '') + (data.syncing ? `<p><small>${t('sync')}</small></p>` : '');
-  const main = k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
+  const main = k === 'formations' ? formationsPage() : k === 'formation' ? formationPage(n) : k === 'inscription' ? signupPage(n) : k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
   $('app').innerHTML = state + main + `<p><button data-page>${t('sharePage')}</button></p>`;
 }
 async function share(title, url) {

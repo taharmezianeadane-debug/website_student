@@ -36,6 +36,15 @@ module.exports = async (req, res) => {
     // Ajout d'un sujet
     if (req.method === 'POST') {
       const q = req.query;
+      if (q.kind === 'image') {
+        const IMG = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+        const fn = String(q.filename || ''), x = fn.split('.').pop().toLowerCase();
+        if (!IMG[x]) return res.status(400).json({ error: 'Image JPG, PNG ou WEBP uniquement.' });
+        const img = await readBody(req);
+        if (!img.length) return res.status(400).json({ error: 'Image vide.' });
+        const b = await put(`images/${Date.now().toString(36)}-${slug(fn)}`, img, { access: 'public', addRandomSuffix: false, contentType: IMG[x] });
+        return res.status(201).json({ ok: true, url: b.url });
+      }
       const title = String(q.title || '').trim().slice(0, 150);
       const type = String(q.type || 'Sujet').trim().slice(0, 40);
       const niveau = String(q.niveau || '').trim().slice(0, 60);
