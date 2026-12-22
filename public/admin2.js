@@ -96,7 +96,18 @@ const shrink = (file) => new Promise((ok, ko) => {
 });
 $('app').addEventListener('submit', async (e) => {
   const f = e.target;
-  if (f.dataset.action !== 'formation-save') return;
+  if (!/^(formation-save|chapter-style)$/.test(f.dataset.action || '')) return;
+  if (f.dataset.action === 'chapter-style') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const v = Object.fromEntries(new FormData(f)); delete v.photo; const btn = f.querySelector('button.pri'); btn.disabled = true;
+    try {
+      const file = f.photo.files[0];
+      if (file) { const up = await send('/api/admin?kind=image&filename=chapitre.jpg', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: await shrink(file) }); if (!up) { btn.disabled = false; return; } v.image = up.url; }
+      else if (v.noimg) v.image = '';
+      await config({ action: 'chapter-style', ...v }); toast('Style enregistré.');
+    } catch (x) { alert('Image illisible.'); }
+    btn.disabled = false; return;
+  }
   e.preventDefault(); e.stopImmediatePropagation();
   const v = Object.fromEntries(new FormData(f)), btn = f.querySelector('button.pri');
   delete v.photo;
@@ -150,3 +161,23 @@ views.accueil = (id) => {
   return _acc2(id).replace('<h2>Inscriptions</h2>', card + '<h2>Inscriptions</h2>');
 };
 $('app').addEventListener('click', (e) => { if (e.target.id === 'sync') { e.target.disabled = true; loadData(refresh).then(() => toast('Drive synchronisé.')); } });
+
+/* Apparence des chapitres, options de niveau, contact */
+const _chap = views.chapitres;
+views.chapitres = (id) => {
+  const by = {};
+  allDocs().forEach((d) => { if (d.chapter) by[d.niveau + '||' + d.chapter] = { n: d.niveau, c: d.chapter }; });
+  const S = data.cfg.chapStyle || {};
+  const forms = Object.entries(by).sort().map(([k, g]) => { const st = S[k] || {}; return `<form class="card" data-action="chapter-style"><b dir="auto">${esc(g.c)}</b> <small>${esc(g.n)}</small><input type="hidden" name="niveau" value="${esc(g.n)}"><input type="hidden" name="chapter" value="${esc(g.c)}"><input type="hidden" name="image" value="${esc(st.image || '')}">${st.image ? `<img src="${esc(st.image)}" alt="" style="width:100%;max-height:90px;object-fit:cover;border-radius:8px">` : ''}<label>Couleur du fond<input type="color" name="color" value="${esc(st.color || '#0645d8')}"></label><label>Image de fond (facultatif)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>${st.image ? '<label class="chk"><input type="checkbox" name="noimg"> Retirer l’image</label>' : ''}<button class="pri">Enregistrer le style</button></form>`; }).join('');
+  return _chap(id) + `<h2>Apparence des chapitres</h2><p><small>Choisissez la couleur ou une image de fond de chaque chapitre (onglet « Les cours »).</small></p>` + (forms || '<p>Aucun chapitre.</p>');
+};
+const _niv = views.niveau;
+views.niveau = (id) => {
+  const l = data.cfg.niveaux.find((x) => x.id === decodeURIComponent(id || ''));
+  const on = l && (l.bac !== undefined ? l.bac : /term|bac|3\s*as|ثالثة|بكالوريا/i.test(l.name));
+  return _niv(id) + (l ? `<form class="card" data-action="level-opts"><h3>Options</h3><input type="hidden" name="id" value="${esc(l.id)}"><label class="chk"><input type="checkbox" name="bac" ${on ? 'checked' : ''}> Afficher l’onglet « Banque BAC » pour ce niveau</label><button class="pri">Enregistrer</button></form>` : '');
+};
+views.parametres = () => {
+  const c = data.cfg.contact || {};
+  return `<h1>Paramètres</h1><form class="card" data-action="contact-save"><h3>Mes contacts (pied de page du site)</h3><label>Nom<input name="name" maxlength="80" value="${esc(c.name || '')}"></label><label>E-mail (Gmail)<input name="email" type="email" maxlength="120" value="${esc(c.email || '')}" placeholder="exemple@gmail.com"></label><label>Instagram (identifiant)<input name="instagram" maxlength="80" value="${esc(c.instagram || '')}"></label><label>Facebook (nom ou lien de la page)<input name="facebook" maxlength="200" value="${esc(c.facebook || '')}"></label><button class="pri">Enregistrer</button></form>` + body(views.reglages);
+};

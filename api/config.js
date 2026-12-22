@@ -15,6 +15,8 @@ const DEFAUT = {
   insc: { open: false, template: 'soutien', title: 'Inscription aux cours de soutien', intro: '', deadline: '', fields: { email: true, parent: true, message: true } },
   formations: [],
   counts: {},
+  chapStyle: {},
+  contact: { name: 'Adane Tahar Meziane', email: '', instagram: 'adane_tahar_meziane', facebook: 'ADANE Tahar meziane' },
   meets: [],
   items: [],
   meta: PRESET,
@@ -105,6 +107,17 @@ function apply(c, d) {
     const f = { title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links };
     const old = c.formations.find((x) => x.id === d.id);
     if (old) Object.assign(old, f); else c.formations = [{ id, created: new Date().toISOString(), ...f }, ...c.formations].slice(0, 100);
+  } else if (d.action === 'level-opts') {
+    const n = c.niveaux.find((x) => x.id === d.id);
+    if (!n) return 'Niveau introuvable.';
+    n.bac = !!d.bac;
+  } else if (d.action === 'chapter-style') {
+    const key = clean(d.niveau, 40) + '||' + clean(d.chapter, 80), col = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', img = /^https:\/\//.test(d.image || '') ? clean(d.image, 400) : '';
+    c.chapStyle = { ...(c.chapStyle || {}) };
+    if (!col && !img) delete c.chapStyle[key]; else c.chapStyle[key] = { color: col, image: img };
+    if (Object.keys(c.chapStyle).length > 300) return 'Trop de styles.';
+  } else if (d.action === 'contact-save') {
+    c.contact = { name: clean(d.name, 80), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || '') ? clean(d.email, 120) : '', instagram: clean(d.instagram, 80).replace(/^@|^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, ''), facebook: clean(d.facebook, 200) };
   } else if (d.action === 'restore-item') {
     const L = ['annonces', 'meets', 'items', 'formations'].includes(d.list) ? d.list : '', it = d.item;
     if (!L || !it || typeof it !== 'object' || typeof it.id !== 'string' || JSON.stringify(it).length > 8000) return 'Restauration impossible.';

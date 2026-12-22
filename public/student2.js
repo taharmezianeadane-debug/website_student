@@ -2,6 +2,16 @@
 Object.assign(T.fr, { formations: 'Formations', register: "S'inscrire", regClosed: 'Inscriptions fermées', regOpen: 'Inscriptions ouvertes', closedMsg: "Les inscriptions sont fermées pour le moment. Revenez bientôt !", name: 'Nom et prénom', phone: 'Téléphone', email: 'E-mail (facultatif)', parent: 'Nom du parent (facultatif)', msg: 'Message (facultatif)', consent: "J'accepte que mes informations soient utilisées pour me contacter au sujet de cette inscription.", send: 'Envoyer ma demande', thanks: 'Merci ! Votre demande est enregistrée. Vous serez contacté(e) bientôt.', full: 'Complet', places: 'places restantes', date: 'Date', duration: 'Durée', price: 'Tarif', materials: 'Cours et liens', ended: 'Terminée', upcoming: 'À venir', open: 'Ouverte', details: 'Voir le détail', allFormations: 'Toutes les formations', chooseLvl: 'Niveau', chooseF: 'Formation', other: 'Autre', noF: 'Aucune formation pour le moment.', shareF: 'Partager', openL: 'Ouvrir', e_closed: 'Les inscriptions sont fermées.', e_full: 'Cette formation est complète.', e_dup: 'Vous êtes déjà inscrit(e) avec ce numéro.', e_invalid: 'Vérifiez les champs (nom, téléphone, e-mail).', e_consent: 'Veuillez accepter la case de consentement.', e_server: 'Erreur du serveur, réessayez.', before: "Date limite" });
 Object.assign(T.ar, { formations: 'التكوينات', register: 'سجّل الآن', regClosed: 'التسجيل مغلق', regOpen: 'التسجيل مفتوح', closedMsg: 'التسجيل مغلق حاليًا. عُد قريبًا!', name: 'الاسم واللقب', phone: 'الهاتف', email: 'البريد الإلكتروني (اختياري)', parent: 'اسم الولي (اختياري)', msg: 'رسالة (اختياري)', consent: 'أوافق على استخدام معلوماتي للتواصل معي بخصوص هذا التسجيل.', send: 'إرسال طلبي', thanks: 'شكرًا! تم تسجيل طلبك وسيتم التواصل معك قريبًا.', full: 'مكتمل', places: 'مقاعد متبقية', date: 'التاريخ', duration: 'المدة', price: 'السعر', materials: 'الدروس والروابط', ended: 'منتهية', upcoming: 'قريبًا', open: 'مفتوحة', details: 'عرض التفاصيل', allFormations: 'كل التكوينات', chooseLvl: 'المستوى', chooseF: 'التكوين', other: 'آخر', noF: 'لا توجد تكوينات حاليًا.', shareF: 'مشاركة', openL: 'فتح', e_closed: 'التسجيل مغلق.', e_full: 'هذا التكوين مكتمل.', e_dup: 'أنت مسجّل بالفعل بهذا الرقم.', e_invalid: 'تحقق من الحقول (الاسم، الهاتف، البريد).', e_consent: 'يرجى الموافقة على خانة الموافقة.', e_server: 'خطأ في الخادم، أعد المحاولة.', before: 'آخر أجل' });
 
+Object.assign(T.fr, { bio1: 'Licencié en systèmes informatiques', bio2: 'Spécialiste en intelligence artificielle', bio3: 'Professeur de mathématiques', rights: 'Tous droits réservés' });
+Object.assign(T.ar, { bio1: 'ليسانس في نظم المعلومات', bio2: 'متخصص في الذكاء الاصطناعي', bio3: 'أستاذ رياضيات', rights: 'جميع الحقوق محفوظة' });
+function footHtml() {
+  const c = data.cfg.contact || {}, ig = (c.instagram || '').replace(/^@/, ''), fb = c.facebook || '';
+  const fbUrl = /^https:\/\//.test(fb) ? fb : 'https://www.facebook.com/search/top?q=' + encodeURIComponent(fb);
+  const link = (u, ic, l) => `<a class="soc" href="${esc(u)}" target="_blank" rel="noopener"><b>${ic}</b><span dir="ltr">${esc(l)}</span></a>`;
+  return `<div class="fwrap">${DECO}<div class="fid"><img src="/logo-96.png" alt="" width="48" height="36"><div><b dir="auto">${esc(c.name || 'Adane Tahar Meziane')}</b><ul><li>${t('bio1')}</li><li>${t('bio2')}</li><li>${t('bio3')}</li></ul></div></div><div class="fsoc">` +
+    (c.email ? link('mailto:' + c.email, '✉️', c.email) : '') + (ig ? link('https://instagram.com/' + ig, '📸', ig) : '') + (fb ? link(fbUrl, '👍', fb) : '') +
+    `</div><small>© ${new Date().getFullYear()} Tahar Learning · ${t('rights')}</small></div>`;
+}
 const INS = () => data.cfg.insc || {};
 const isOpen = () => { const I = INS(); return !!I.open && !(I.deadline && Date.now() > Date.parse(I.deadline + 'T23:59:59')); };
 const FS = () => data.cfg.formations || [];
@@ -55,7 +65,7 @@ function homeExtras() {
 function navExtra(k) {
   const r = $('reg');
   if (r) { r.hidden = !isOpen(); r.textContent = t('register'); }
-  return `<a href="#/formations" ${k === 'formations' || k === 'formation' ? 'aria-current="page"' : ''}>${t('formations')}</a>` + (isOpen() ? `<a href="#/inscription" ${k === 'inscription' ? 'aria-current="page"' : ''}>${t('register')}</a>` : '');
+  return `<a style="--c:#7b3fe4" href="#/formations" ${k === 'formations' || k === 'formation' ? 'aria-current="page"' : ''}>🎓 ${t('formations')}</a>` + (isOpen() ? `<a style="--c:#0aa56b" href="#/inscription" ${k === 'inscription' ? 'aria-current="page"' : ''}>✍️ ${t('register')}</a>` : '');
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-surl]'); if (b) share(b.dataset.st || '', b.dataset.surl); });
 document.addEventListener('submit', async (e) => {
@@ -73,3 +83,5 @@ document.addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 new MutationObserver(() => { const f = document.getElementById('signup'); if (f && !f.dataset.t0) f.dataset.t0 = Date.now(); }).observe(document.body, { childList: true, subtree: true });
+
+document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1200);

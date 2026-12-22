@@ -113,7 +113,7 @@ $('login').addEventListener('submit', async (e) => {
 $('app').addEventListener('input', (e) => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; $('docs').innerHTML = docList(); } else dirty = true; });
 $('app').addEventListener('change', (e) => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; $('docs').innerHTML = docList(); } });
 $('app').addEventListener('submit', async (e) => {
-  if (e.target.dataset.action === 'formation-save') return;
+  if (/^(formation-save|chapter-style)$/.test(e.target.dataset.action)) return;
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
   if (f.id !== 'add') {
