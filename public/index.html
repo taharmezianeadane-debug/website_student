@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><button id="menu">☰</button><a class="brand" href="#/"><img src="/logo.png" alt="" width="48" height="36">Tahar Learning</a><span class="sp"></span><a id="reg" class="btn pri" href="#/inscription" hidden></a><button id="lang"></button></header>
+<link rel="preload" href="/fonts/nunito-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cairo-400.woff2" as="font" type="font/woff2" crossorigin>
+<header class="top"><button id="menu">☰</button><a class="brand" href="#/"><img src="/logo-96.png" alt="" width="48" height="36">Tahar Learning</a><span class="sp"></span><a id="reg" class="btn pri" href="#/inscription" hidden></a><button id="lang"></button></header>
 <div class="shade" id="shade" hidden></div>
 <aside class="drawer"><nav class="nav" id="nav"></nav></aside>
 <main class="wrap" id="app"></main>
@@ -33,7 +34,7 @@ const PAT = {
 };
 const DECO = '<i class="deco" style="inset-inline-start:8%;top:14%">π</i><i class="deco" style="inset-inline-start:42%;top:50%;animation-delay:-2s">∑</i><i class="deco" style="inset-inline-end:10%;top:8%;animation-delay:-4s">∫</i><i class="deco" style="inset-inline-end:30%;top:55%;animation-delay:-6s">√</i>';
 const kindOf = (s) => /analys|exponen|fonction|limite|d[ée]riv|int[ée]gr|تحليل|دال|دوال|أس|نهايات/i.test(s) ? 'analyse' : /alg|suite|complex|nombre|متتال|جبر|معقد/i.test(s) ? 'algebre' : /g[ée]om|vecteur|espace|هندس/i.test(s) ? 'geo' : /prob|stat|احتمال|إحصاء/i.test(s) ? 'proba' : 'grid';
-const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${DECO}${logo ? '<img class="blogo" src="/logo.png" alt="">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
+const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${DECO}${logo ? '<img class="blogo" src="/logo-300.png" alt="" width="150" height="122">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
 const fresh = (d) => Date.now() - Date.parse(d) < 3 * 864e5;
 const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>` : '');
 const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);

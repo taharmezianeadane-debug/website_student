@@ -23,16 +23,21 @@ async function json(u) {
   if (!r.ok || !d) throw new Error((d && d.error) || 'Service indisponible (' + r.status + ')');
   return d;
 }
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const ADM = /^\/admin/.test(location.pathname);
 async function loadData(render) {
-  const [c, u, s] = await Promise.allSettled([json('/api/config'), json('/api/sujets'), json('/drive.json')]);
-  if (c.value) data.cfg = { ...data.cfg, ...c.value };
-  else { data.error = c.reason.message; data.cfg.niveaux = [{ id: 'term', name: 'Terminale', drive: [] }]; }
-  data.docs = u.value || [];
-  data.drive = s.value || [];
-  data.syncing = !!data.cfg.script;
+  const q = ADM ? '?fresh=1' : '', cc = !ADM && LS('tl_cfg'), cd = LS('tl_drive');
+  if (cc && !data.loaded) { data.cfg = { ...data.cfg, ...cc }; data.drive = cd || []; data.loaded = true; render(); } // affichage immédiat
+  const [c, u, s] = await Promise.allSettled([json('/api/config' + q), json('/api/sujets' + q), cd ? Promise.resolve(cd) : json('/drive.json')]);
+  if (c.value) { data.cfg = { ...data.cfg, ...c.value }; data.error = ''; LS('tl_cfg', c.value); }
+  else if (!cc) { data.error = c.reason.message; data.cfg.niveaux = [{ id: 'term', name: 'Terminale', drive: [] }]; }
+  data.docs = u.value || data.docs || [];
+  data.drive = s.value || data.drive || [];
+  data.loaded = true;
+  data.syncing = !!data.cfg.script && !cd;
   render();
   if (!data.cfg.script) return;
-  try { data.drive = await json(data.cfg.script); } catch { data.error = 'Synchronisation Drive indisponible.'; }
+  try { data.drive = await json(data.cfg.script); data.syncAt = Date.now(); LS('tl_drive', data.drive); data.error = ''; } catch (e) { if (!cd) data.error = 'Synchronisation Drive indisponible.'; }
   data.syncing = false;
   render();
 }

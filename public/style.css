@@ -122,3 +122,6 @@ body,h1,h2,h3,.brand,button,input,select,textarea{font-family:Nunito,Cairo,syste
 .card.on{border-inline-start:5px solid #12a150}.card.off{border-inline-start:5px solid #d33}
 @media (prefers-reduced-motion:reduce){.regcta,.lock,.ok{animation:none}}
 @media (max-width:560px){#reg{display:none!important}}
+#toasts{position:fixed;inset-inline:12px;bottom:14px;z-index:50;display:grid;gap:8px;justify-items:center;pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:12px;align-items:center;background:#10213f;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0004;animation:pop .25s;max-width:min(440px,100%)}
+.toast.bad{background:#b42323}.toast button{background:#fff;color:#0645d8;border:0;border-radius:8px;padding:4px 10px;font-weight:700}

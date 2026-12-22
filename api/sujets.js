@@ -2,7 +2,7 @@ const { readIndex } = require('./_lib');
 
 // Liste publique (lecture seule)
 module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', req.method === 'GET' && !(req.query && req.query.fresh) ? 'public, s-maxage=20, stale-while-revalidate=300' : 'no-store');
   try {
     const items = await readIndex();
     items.sort((a, b) => String(b.date).localeCompare(String(a.date)));

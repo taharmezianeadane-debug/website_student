@@ -105,6 +105,10 @@ function apply(c, d) {
     const f = { title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links };
     const old = c.formations.find((x) => x.id === d.id);
     if (old) Object.assign(old, f); else c.formations = [{ id, created: new Date().toISOString(), ...f }, ...c.formations].slice(0, 100);
+  } else if (d.action === 'restore-item') {
+    const L = ['annonces', 'meets', 'items', 'formations'].includes(d.list) ? d.list : '', it = d.item;
+    if (!L || !it || typeof it !== 'object' || typeof it.id !== 'string' || JSON.stringify(it).length > 8000) return 'Restauration impossible.';
+    if (!c[L].some((x) => x.id === it.id)) c[L] = [it, ...c[L]];
   } else if (d.action === 'formation-del') {
     c.formations = c.formations.filter((x) => x.id !== d.id);
   } else if (d.action === 'chapter-rename') {
@@ -114,7 +118,7 @@ function apply(c, d) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', req.method === 'GET' && !(req.query && req.query.fresh) ? 'public, s-maxage=20, stale-while-revalidate=300' : 'no-store');
   try {
     if (req.method === 'GET') return res.status(200).json(await read());
     if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée.' });

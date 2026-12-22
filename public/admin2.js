@@ -111,3 +111,42 @@ $('app').addEventListener('submit', async (e) => {
   } catch (x) { alert('Image illisible.'); }
   btn.disabled = false;
 }, true);
+
+/* Confort : notifications, annulation après suppression, état Drive */
+const toastBox = Object.assign(document.createElement('div'), { id: 'toasts' });
+document.body.appendChild(toastBox);
+function toast(msg, undo, bad) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.setAttribute('role', 'status');
+  t.append(msg);
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { t.remove(); undo(); }; t.append(b); }
+  toastBox.append(t);
+  setTimeout(() => t.remove(), undo ? 9000 : 3500);
+}
+window.alert = (m) => toast(String(m), null, !/publié|enregistr|ajout/i.test(m));
+const DEL = { 'note-del': 'annonces', 'meet-del': 'meets', 'item-del': 'items', 'formation-del': 'formations' };
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-action]');
+  if (!b) return;
+  const list = DEL[b.dataset.action];
+  if (list) {
+    e.stopPropagation(); e.preventDefault();
+    const item = (data.cfg[list] || []).find((x) => x.id === b.dataset.id);
+    await config({ action: b.dataset.action, id: b.dataset.id });
+    if (item) toast('Supprimé.', () => config({ action: 'restore-item', list, item }).then(() => toast('Rétabli.')));
+  } else if (b.dataset.action === 'insc-toggle') {
+    e.stopPropagation(); e.preventDefault();
+    await config({ action: 'insc-toggle' });
+    toast(A2().open ? 'Inscriptions ouvertes.' : 'Inscriptions fermées.');
+  }
+}, true);
+$('app').addEventListener('submit', (e) => { const a = e.target.dataset.action; if (a && !/formation-save|meet-add/.test(a)) setTimeout(() => toast('Enregistré.'), 400); }, true);
+
+const _acc2 = views.accueil;
+views.accueil = (id) => {
+  const n = (data.drive || []).length, t = data.syncAt ? new Date(data.syncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const card = `<h2>Drive</h2><div class="todo"><span>${data.cfg.script ? `🟢 ${n} fichier(s) Drive${t ? ' · synchronisé à ' + t : ''}${data.syncing ? ' · en cours…' : ''}` : '🔴 Synchronisation non activée'}</span><button id="sync" ${data.syncing ? 'disabled' : ''}>Synchroniser</button></div>`;
+  return _acc2(id).replace('<h2>Inscriptions</h2>', card + '<h2>Inscriptions</h2>');
+};
+$('app').addEventListener('click', (e) => { if (e.target.id === 'sync') { e.target.disabled = true; loadData(refresh).then(() => toast('Drive synchronisé.')); } });
