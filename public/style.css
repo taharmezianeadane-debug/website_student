@@ -275,3 +275,29 @@ html{-webkit-text-size-adjust:100%}
 .news{margin:0;padding-inline-start:20px;display:grid;gap:6px}
 .btn.big,button.big{min-height:52px;font-size:1.05rem;padding-inline:22px}
 .acts.sticky{position:sticky;bottom:10px;z-index:5;background:#fffffff0;backdrop-filter:blur(6px);padding:10px;border-radius:16px;box-shadow:0 8px 24px -8px #0004}
+
+/* ===== Retouche design pro (styles uniquement) ===== */
+:root{--sh1:0 1px 2px #0610500f,0 4px 14px -6px #06105026;--sh2:0 10px 30px -12px #0610503d;--ease:cubic-bezier(.2,.7,.2,1)}
+.ic{flex:none;vertical-align:-4px;margin-inline-end:4px}
+.fsec h2,.rcat summary{display:flex;align-items:center;gap:8px}
+.fsec h2 .ic{width:24px;height:24px;color:var(--c,#0645d8);margin:0}
+.chip{display:inline-flex;align-items:center;gap:8px;box-shadow:var(--sh1)}.chip .ic{color:var(--c,#0645d8);margin:0}
+.badges .pill .ic{width:16px;height:16px}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px #0645d826}
+button,.btn{transition:transform .18s var(--ease),box-shadow .2s,background-color .2s,filter .2s}
+button:not(:disabled):hover,.btn:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+button:not(:disabled):active,.btn:active{transform:translateY(0) scale(.98);box-shadow:none}
+:focus-visible{outline:3px solid #0645d855;outline-offset:2px}
+.fsec,.fdetail,.fcard,.meet,.card{box-shadow:var(--sh1);transition:transform .25s var(--ease),box-shadow .25s}
+.fcard:hover,.meet:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.fsec{animation:rise .5s var(--ease) both}.fsec:nth-of-type(2){animation-delay:.06s}.fsec:nth-of-type(3){animation-delay:.12s}.fsec:nth-of-type(4){animation-delay:.18s}
+.chip,.bigprice{animation:rise .45s var(--ease) both}
+.objs li::before{box-shadow:0 2px 6px #12a15040}
+.prog li::before{box-shadow:0 4px 10px -2px var(--c,#0645d8)}
+.rcat .flinks li{transition:background-color .2s;border-radius:10px;padding:4px 6px}.rcat .flinks li:hover{background:#f1f5ff}
+.mbox{animation:pop .28s var(--ease) both}.mdl{animation:fade .2s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
