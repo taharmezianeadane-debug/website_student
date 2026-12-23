@@ -1,28 +1,48 @@
 /* Inscriptions + formations (espace élèves) */
-Object.assign(T.fr, { formations: 'Formations', register: "S'inscrire", regClosed: 'Inscriptions fermées', regOpen: 'Inscriptions ouvertes', closedMsg: "Les inscriptions sont fermées pour le moment. Revenez bientôt !", name: 'Nom et prénom', phone: 'Téléphone', email: 'E-mail (facultatif)', parent: 'Nom du parent (facultatif)', msg: 'Message (facultatif)', consent: "J'accepte que mes informations soient utilisées pour me contacter au sujet de cette inscription.", send: 'Envoyer ma demande', thanks: 'Merci ! Votre demande est enregistrée. Vous serez contacté(e) bientôt.', full: 'Complet', places: 'places restantes', date: 'Date', duration: 'Durée', price: 'Tarif', materials: 'Cours et liens', ended: 'Terminée', upcoming: 'À venir', open: 'Ouverte', details: 'Voir le détail', allFormations: 'Toutes les formations', chooseLvl: 'Niveau', chooseF: 'Formation', other: 'Autre', noF: 'Aucune formation pour le moment.', shareF: 'Partager', openL: 'Ouvrir', e_closed: 'Les inscriptions sont fermées.', e_full: 'Cette formation est complète.', e_dup: 'Vous êtes déjà inscrit(e) avec ce numéro.', e_invalid: 'Vérifiez les champs (nom, téléphone, e-mail).', e_consent: 'Veuillez accepter la case de consentement.', e_server: 'Erreur du serveur, réessayez.', before: "Date limite" });
-Object.assign(T.ar, { formations: 'التكوينات', register: 'سجّل الآن', regClosed: 'التسجيل مغلق', regOpen: 'التسجيل مفتوح', closedMsg: 'التسجيل مغلق حاليًا. عُد قريبًا!', name: 'الاسم واللقب', phone: 'الهاتف', email: 'البريد الإلكتروني (اختياري)', parent: 'اسم الولي (اختياري)', msg: 'رسالة (اختياري)', consent: 'أوافق على استخدام معلوماتي للتواصل معي بخصوص هذا التسجيل.', send: 'إرسال طلبي', thanks: 'شكرًا! تم تسجيل طلبك وسيتم التواصل معك قريبًا.', full: 'مكتمل', places: 'مقاعد متبقية', date: 'التاريخ', duration: 'المدة', price: 'السعر', materials: 'الدروس والروابط', ended: 'منتهية', upcoming: 'قريبًا', open: 'مفتوحة', details: 'عرض التفاصيل', allFormations: 'كل التكوينات', chooseLvl: 'المستوى', chooseF: 'التكوين', other: 'آخر', noF: 'لا توجد تكوينات حاليًا.', shareF: 'مشاركة', openL: 'فتح', e_closed: 'التسجيل مغلق.', e_full: 'هذا التكوين مكتمل.', e_dup: 'أنت مسجّل بالفعل بهذا الرقم.', e_invalid: 'تحقق من الحقول (الاسم، الهاتف، البريد).', e_consent: 'يرجى الموافقة على خانة الموافقة.', e_server: 'خطأ في الخادم، أعد المحاولة.', before: 'آخر أجل' });
-
+Object.assign(T.fr, { formations: 'Formations', register: "S'inscrire", regClosed: 'Inscriptions fermées', regOpen: 'Inscriptions ouvertes', closedMsg: "Les inscriptions sont fermées pour le moment. Revenez bientôt !", name: 'Nom et prénom', phone: 'Téléphone', email: 'E-mail (facultatif)', parent: 'Nom du parent (facultatif)', msg: 'Message (facultatif)', consent: "J'accepte que mes informations soient utilisées pour me contacter au sujet de cette inscription.", send: 'Envoyer ma demande', thanks: 'Merci ! Votre demande est enregistrée. Vous serez contacté(e) bientôt.', full: 'Complet', places: 'places restantes', date: 'Date', duration: 'Durée', price: 'Tarif', materials: 'Cours et liens', ended: 'Terminée', upcoming: 'À venir', open: 'Ouverte', details: 'Voir le détail', allFormations: 'Toutes les formations', chooseLvl: 'Niveau', chooseF: 'Formation', other: 'Autre', noF: 'Aucune formation pour le moment.', shareF: 'Partager', openL: 'Ouvrir', e_closed: 'Les inscriptions sont fermées.', e_full: 'Cette formation est complète.', e_dup: 'Vous êtes déjà inscrit(e) avec ce numéro.', e_invalid: 'Vérifiez les champs (nom, téléphone, e-mail).', e_consent: 'Veuillez accepter la case de consentement.', e_server: 'Erreur du serveur, réessayez.', before: 'Date limite', wait: 'Veuillez patienter, chargement des sujets…', pickReg: 'Choisissez une inscription', gallery: 'Photos' });
+Object.assign(T.ar, { formations: 'التكوينات', register: 'سجّل الآن', regClosed: 'التسجيل مغلق', regOpen: 'التسجيل مفتوح', closedMsg: 'التسجيل مغلق حاليًا. عُد قريبًا!', name: 'الاسم واللقب', phone: 'الهاتف', email: 'البريد الإلكتروني (اختياري)', parent: 'اسم الولي (اختياري)', msg: 'رسالة (اختياري)', consent: 'أوافق على استخدام معلوماتي للتواصل معي بخصوص هذا التسجيل.', send: 'إرسال طلبي', thanks: 'شكرًا! تم تسجيل طلبك وسيتم التواصل معك قريبًا.', full: 'مكتمل', places: 'مقاعد متبقية', date: 'التاريخ', duration: 'المدة', price: 'السعر', materials: 'الدروس والروابط', ended: 'منتهية', upcoming: 'قريبًا', open: 'مفتوحة', details: 'عرض التفاصيل', allFormations: 'كل التكوينات', chooseLvl: 'المستوى', chooseF: 'التكوين', other: 'آخر', noF: 'لا توجد تكوينات حاليًا.', shareF: 'مشاركة', openL: 'فتح', e_closed: 'التسجيل مغلق.', e_full: 'هذا التكوين مكتمل.', e_dup: 'أنت مسجّل بالفعل بهذا الرقم.', e_invalid: 'تحقق من الحقول (الاسم، الهاتف، البريد).', e_consent: 'يرجى الموافقة على خانة الموافقة.', e_server: 'خطأ في الخادم، أعد المحاولة.', before: 'آخر أجل', wait: 'يرجى انتظار تحميل المواضيع…', pickReg: 'اختر التسجيل', gallery: 'الصور' });
 Object.assign(T.fr, { bio1: 'Licencié en systèmes informatiques', bio2: 'Spécialiste en intelligence artificielle', bio3: 'Professeur de mathématiques', rights: 'Tous droits réservés' });
 Object.assign(T.ar, { bio1: 'ليسانس في نظم المعلومات', bio2: 'متخصص في الذكاء الاصطناعي', bio3: 'أستاذ رياضيات', rights: 'جميع الحقوق محفوظة' });
+
+/* Vraies icônes (SVG) */
+const ICO = {
+  mail: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="1.5" y="4" width="21" height="16" rx="3" fill="#fff"/><path d="M3 7l9 6.5L21 7" fill="none" stroke="#EA4335" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 7v11M21 7v11" stroke="#4285F4" stroke-width="2.6" stroke-linecap="round"/><path d="M3 18h0M21 18h0" stroke="#34A853" stroke-width="2.6"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igg)"/><rect x="5" y="5" width="14" height="14" rx="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.1" fill="#fff"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.6 21v-7.4h2.5l.4-3h-2.9V8.8c0-.9.3-1.4 1.5-1.4h1.6V4.7c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H7.9v3h2.7V21z"/></svg>',
+};
 function footHtml() {
   const c = data.cfg.contact || {}, ig = (c.instagram || '').replace(/^@/, ''), fb = c.facebook || '';
   const fbUrl = /^https:\/\//.test(fb) ? fb : 'https://www.facebook.com/search/top?q=' + encodeURIComponent(fb);
-  const link = (u, ic, l) => `<a class="soc" href="${esc(u)}" target="_blank" rel="noopener"><b>${ic}</b><span dir="ltr">${esc(l)}</span></a>`;
+  const link = (u, ic, l, n) => `<a class="soc ${n}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${ic}<span dir="ltr">${esc(l)}</span></a>`;
   return `<div class="fwrap">${DECO}<div class="fid"><img src="/logo-96.png" alt="" width="48" height="36"><div><b dir="auto">${esc(c.name || 'Adane Tahar Meziane')}</b><ul><li>${t('bio1')}</li><li>${t('bio2')}</li><li>${t('bio3')}</li></ul></div></div><div class="fsoc">` +
-    (c.email ? link('mailto:' + c.email, '✉️', c.email) : '') + (ig ? link('https://instagram.com/' + ig, '📸', ig) : '') + (fb ? link(fbUrl, '👍', fb) : '') +
+    (c.email ? link('mailto:' + c.email, ICO.mail, c.email, 'gmail') : '') + (ig ? link('https://instagram.com/' + ig, ICO.ig, ig, 'instagram') : '') + (fb ? link(fbUrl, ICO.fb, fb, 'facebook') : '') +
     `</div><small>© ${new Date().getFullYear()} Tahar Learning · ${t('rights')}</small></div>`;
 }
-const INS = () => data.cfg.insc || {};
-const isOpen = () => { const I = INS(); return !!I.open && !(I.deadline && Date.now() > Date.parse(I.deadline + 'T23:59:59')); };
+
+/* Fenêtre d'attente pendant le chargement des sujets */
+function waitPill() {
+  let w = document.getElementById('wait');
+  if (!w) { w = document.createElement('div'); w.id = 'wait'; w.setAttribute('role', 'status'); w.innerHTML = '<i></i><span></span>'; document.body.appendChild(w); }
+  w.lastChild.textContent = t('wait');
+  w.classList.toggle('on', !data.loaded || !!data.syncing);
+}
+
+/* Inscriptions (plusieurs formulaires) */
+const IFS = () => data.cfg.inscs || [];
+const formOpen = (F) => !!F.open && !(F.deadline && Date.now() > Date.parse(F.deadline + 'T23:59:59'));
+const openForms = () => IFS().filter(formOpen);
+const isOpen = () => openForms().length > 0;
 const FS = () => data.cfg.formations || [];
 const left = (f) => f.places > 0 ? Math.max(0, f.places - ((data.cfg.counts || {})[f.id] || 0)) : null;
 const fStatus = (f) => (f.date && Date.parse(f.date) < Date.now()) ? 'ended' : (left(f) === 0 ? 'full' : 'open');
 const fDate = (f) => f.date ? `<bdi>${new Date(f.date).toLocaleString(loc(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</bdi>` : '';
 const fBadge = (f) => { const s = fStatus(f); return `<span class="pill st-${s}">${t(s === 'ended' ? 'ended' : s === 'full' ? 'full' : 'open')}</span>`; };
-const fImg = (f, i) => f.image ? `<img class="fimg" src="${esc(f.image)}" alt="" loading="lazy">` : `<div class="fimg ph" style="--c:${color(i || 0)}">${DECO}<b>🎓</b></div>`;
+const cover = (f) => f.image || (f.gallery || [])[0] || '';
+const fImg = (f, i) => cover(f) ? `<img class="fimg" src="${esc(cover(f))}" alt="" loading="lazy">` : `<div class="fimg ph" style="--c:${f.color || color(i || 0)}">${DECO}<b>🎓</b></div>`;
+const shareBtn = (url, title) => `<button data-surl="${esc(url)}" data-st="${esc(title)}">${t('shareF')}</button>`;
 
 function fCard(f, i) {
-  return `<article class="fcard">${fImg(f, i)}<div class="fbody">${fBadge(f)}<h3 dir="auto">${esc(f.title)}</h3><small>${[fDate(f), f.duration && esc(f.duration)].filter(Boolean).join(' · ')}</small><p><a class="btn pri" href="#/formation/${esc(f.id)}">${t('details')}</a></p></div></article>`;
+  return `<article class="fcard" style="--c:${f.color || '#0645d8'}">${fImg(f, i)}<div class="fbody">${fBadge(f)}<h3 dir="auto">${esc(f.title)}</h3><small>${[fDate(f), f.duration && esc(f.duration)].filter(Boolean).join(' · ')}</small>${f.price ? `<b class="price">${esc(f.price)}</b>` : ''}<p><a class="btn pri" href="#/formation/${esc(f.id)}">${t('details')}</a></p></div></article>`;
 }
 function formationsPage() {
   return `<h1>${t('formations')}</h1>` + (FS().length ? `<div class="grid">${FS().map(fCard).join('')}</div>` : `<p>${t('noF')}</p>`);
@@ -30,42 +50,58 @@ function formationsPage() {
 function formationPage(id) {
   const i = FS().findIndex((f) => f.id === id), f = FS()[i];
   if (!f) return `<p>${t('noF')}</p><p><a class="btn" href="#/formations">${t('allFormations')}</a></p>`;
-  const url = location.origin + '/#/formation/' + f.id, L = left(f), s = fStatus(f);
-  const rows = [[t('date'), fDate(f)], [t('duration'), esc(f.duration || '')], [t('price'), esc(f.price || '')], [t('places'), L === null ? '' : L]].filter((r) => r[1] !== '');
-  const links = (f.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener" dir="auto">${esc(l.title)}</a> <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('openL')}</a> <button data-surl="${esc(l.url)}" data-st="${esc(l.title)}">${t('shareF')}</button></li>`).join('');
+  const url = location.origin + '/f/' + f.id, L = left(f), s = fStatus(f);
+  const rows = [[t('date'), fDate(f)], [t('duration'), esc(f.duration || '')], [t('places'), L === null ? '' : L]].filter((r) => r[1] !== '');
+  const links = (f.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener" dir="auto">${esc(l.title)}</a> <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('openL')}</a> ${shareBtn(l.url, l.title)}</li>`).join('');
   const cal = f.date ? `<a class="btn" download="formation.ics" href="${ics({ id: f.id, title: f.title, start: f.date, url })}">${t('cal')}</a>` : '';
-  return `<p><a href="#/formations">← ${t('formations')}</a></p><article class="fdetail">${fImg(f, i)}${fBadge(f)}<h1 dir="auto">${esc(f.title)}</h1>` +
+  const gal = (f.gallery || []).slice(1);
+  const reg = s === 'open' && isOpen() ? `<a class="btn pri" href="#/inscription/${esc(f.id)}">${t('register')}</a>` : '';
+  return `<p><a href="#/formations">← ${t('formations')}</a></p><article class="fdetail" style="--c:${f.color || '#0645d8'}">${fImg(f, i)}${gal.length ? `<div class="gal">${gal.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>` : ''}${fBadge(f)}<h1 dir="auto">${esc(f.title)}</h1>` +
+    (f.price ? `<div class="bigprice"><small>${t('price')}</small><b>${esc(f.price)}</b></div>` : '') +
     (rows.length ? `<dl class="facts">${rows.map((r) => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : '') +
     (f.desc ? `<p class="fdesc" dir="auto">${esc(f.desc).replace(/\n/g, '<br>')}</p>` : '') +
     (links ? `<h2>${t('materials')}</h2><ul class="flinks">${links}</ul>` : '') +
-    `<p class="acts">${s === 'open' && isOpen() ? `<a class="btn pri" href="#/inscription/${esc(f.id)}">${t('register')}</a>` : ''}${cal}<button data-surl="${esc(url)}" data-st="${esc(f.title)}">${t('shareF')}</button></p></article>`;
+    `<p class="acts">${reg}${cal}${shareBtn(url, f.title)}</p></article>`;
 }
-function signupPage(target) {
-  if (!isOpen()) return `<div class="closed"><div class="lock">🔒</div><h1>${t('regClosed')}</h1><p>${t('closedMsg')}</p></div>`;
-  const I = INS(), F = I.fields || {};
+
+function formFields(F, target) {
+  const Fl = F.fields || {};
   let opts;
-  if (I.template === 'soutien') opts = data.cfg.niveaux.map((n) => `<option ${n.name === target ? 'selected' : ''}>${esc(n.name)}</option>`).join('');
+  if (F.template === 'soutien') opts = data.cfg.niveaux.map((n) => `<option ${n.name === target ? 'selected' : ''}>${esc(n.name)}</option>`).join('');
   else opts = FS().filter((f) => fStatus(f) === 'open').map((f) => `<option value="${esc(f.id)}" ${f.id === target ? 'selected' : ''}>${esc(f.title)}</option>`).join('') + `<option value="autre">${t('other')}</option>`;
-  return `<h1 dir="auto">${esc(I.title || t('register'))}</h1>${I.intro ? `<p dir="auto">${esc(I.intro)}</p>` : ''}${I.deadline ? `<p><small>${t('before')} : <bdi>${esc(I.deadline)}</bdi></small></p>` : ''}
-<form id="signup" class="signup"><label>${t(I.template === 'soutien' ? 'chooseLvl' : 'chooseF')}<select name="target" required>${opts}</select></label>
+  return `<h1 dir="auto">${esc(F.title || t('register'))}</h1>${F.intro ? `<p dir="auto">${esc(F.intro)}</p>` : ''}${F.deadline ? `<p><small>${t('before')} : <bdi>${esc(F.deadline)}</bdi></small></p>` : ''}
+<form id="signup" class="signup"><input type="hidden" name="form" value="${esc(F.id)}"><label>${t(F.template === 'soutien' ? 'chooseLvl' : 'chooseF')}<select name="target" required>${opts}</select></label>
 <label>${t('name')}<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
 <label>${t('phone')}<input name="phone" type="tel" inputmode="tel" required maxlength="24" autocomplete="tel" dir="ltr"></label>
-${F.email ? `<label>${t('email')}<input name="email" type="email" maxlength="120" autocomplete="email" dir="ltr"></label>` : ''}
-${F.parent ? `<label>${t('parent')}<input name="parent" maxlength="80"></label>` : ''}
-${F.message ? `<label>${t('msg')}<textarea name="message" rows="3" maxlength="500"></textarea></label>` : ''}
+${Fl.email ? `<label>${t('email')}<input name="email" type="email" maxlength="120" autocomplete="email" dir="ltr"></label>` : ''}
+${Fl.parent ? `<label>${t('parent')}<input name="parent" maxlength="80"></label>` : ''}
+${Fl.message ? `<label>${t('msg')}<textarea name="message" rows="3" maxlength="500"></textarea></label>` : ''}
 <input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="chk"><input type="checkbox" name="consent" required> <span>${t('consent')}</span></label>
 <button class="pri" type="submit">${t('send')}</button><p id="smsg" role="status"></p></form>`;
 }
+function signupPage(a, b) {
+  const open = openForms();
+  if (!open.length) return `<div class="closed"><div class="lock">🔒</div><h1>${t('regClosed')}</h1><p>${t('closedMsg')}</p></div>`;
+  let F = IFS().find((x) => x.id === a), target = b || '';
+  if (F && !formOpen(F)) return `<div class="closed"><div class="lock">🔒</div><h1>${t('regClosed')}</h1><p>${t('closedMsg')}</p></div>`;
+  if (!F) { // ancien lien : #/inscription/<formation>
+    if (a) { target = a; F = open.find((x) => x.template !== 'soutien') || open[0]; }
+    else if (open.length > 1) return `<h1>${t('pickReg')}</h1><div class="grid">${open.map((x) => `<a class="card" href="#/inscription/${esc(x.id)}"><h3 dir="auto">${esc(x.title)}</h3><small>${t('register')} →</small></a>`).join('')}</div>`;
+    else F = open[0];
+  }
+  return formFields(F, target);
+}
 function homeExtras() {
-  const o = isOpen(), L = FS().slice(0, 3);
-  return (o ? `<a class="regcta" href="#/inscription">${DECO}<div><span class="pill"><i></i>${t('regOpen')}</span><h3 dir="auto">${esc(INS().title || t('register'))}</h3></div><b>${t('register')} →</b></a>` : '') +
-    (L.length ? `<h2>${t('formations')}</h2><div class="grid">${L.map(fCard).join('')}</div><p><a href="#/formations">${t('allFormations')} →</a></p>` : '');
+  const L = FS().slice(0, 3);
+  const cta = openForms().map((F) => `<div class="regcta">${DECO}<div><span class="pill"><i></i>${t('regOpen')}</span><h3 dir="auto">${esc(F.title || t('register'))}</h3></div><p class="acts"><a class="go" href="#/inscription/${esc(F.id)}">${t('register')} →</a>${shareBtn(location.origin + '/#/inscription/' + F.id, F.title)}</p></div>`).join('');
+  return cta + (L.length ? `<h2>${t('formations')}</h2><div class="grid">${L.map(fCard).join('')}</div><p><a href="#/formations">${t('allFormations')} →</a></p>` : '');
 }
 function navExtra(k) {
   const r = $('reg');
-  if (r) { r.hidden = !isOpen(); r.textContent = t('register'); }
-  return `<a style="--c:#7b3fe4" href="#/formations" ${k === 'formations' || k === 'formation' ? 'aria-current="page"' : ''}>🎓 ${t('formations')}</a>` + (isOpen() ? `<a style="--c:#0aa56b" href="#/inscription" ${k === 'inscription' ? 'aria-current="page"' : ''}>✍️ ${t('register')}</a>` : '');
+  if (r) { r.hidden = !isOpen(); r.textContent = t('register'); r.href = openForms().length === 1 ? '#/inscription/' + openForms()[0].id : '#/inscription'; }
+  return `<a style="--c:#7b3fe4" href="#/formations" ${k === 'formations' || k === 'formation' ? 'aria-current="page"' : ''}>🎓 ${t('formations')}</a>` +
+    openForms().map((F) => `<a style="--c:#0aa56b" href="#/inscription/${esc(F.id)}">✍️ ${esc(F.title || t('register'))}</a>`).join('');
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-surl]'); if (b) share(b.dataset.st || '', b.dataset.surl); });
 document.addEventListener('submit', async (e) => {
@@ -83,5 +119,4 @@ document.addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 new MutationObserver(() => { const f = document.getElementById('signup'); if (f && !f.dataset.t0) f.dataset.t0 = Date.now(); }).observe(document.body, { childList: true, subtree: true });
-
 document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1200);

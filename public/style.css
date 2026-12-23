@@ -183,3 +183,19 @@ html{-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.nav a{animation:none}}
 .selbox{display:flex;gap:6px;align-items:center;font-size:.85rem;color:#5b6474}.selbox input{width:20px;height:20px;min-height:0}
 .bulk summary{font-weight:700;cursor:pointer}
+
+/* Fenêtre d'attente, icônes, galerie, tarif, inscriptions multiples */
+#wait{position:fixed;inset-inline:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:60;margin:auto;width:max-content;max-width:calc(100% - 24px);display:flex;gap:10px;align-items:center;background:#10213f;color:#fff;border-radius:999px;padding:10px 18px;box-shadow:0 8px 24px #0005;font-weight:700;opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s}
+#wait.on{opacity:1;transform:none}
+#wait i{width:16px;height:16px;border-radius:50%;border:3px solid #ffffff55;border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.soc svg{flex:none;border-radius:50%}.soc.instagram svg{border-radius:7px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.gal a{flex:0 0 70%;max-width:340px;scroll-snap-align:start}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.price{color:var(--c);font-size:1.1rem}
+.bigprice{display:flex;align-items:baseline;gap:10px;background:linear-gradient(120deg,var(--c,#0645d8),#061150);color:#fff;border-radius:14px;padding:12px 16px;width:max-content;max-width:100%}
+.bigprice b{font-size:1.6rem}.bigprice small{opacity:.85}
+.fdetail .fimg{border:0}.fdetail h1{color:var(--c)}
+.regcta{text-decoration:none}.regcta .acts{margin:0}.regcta .go{background:#fff;color:#0645d8;border-radius:999px;padding:8px 16px;font-weight:700;text-decoration:none}
+.regcta button{background:#ffffff30;color:#fff;border:1px solid #ffffff60}
+@media (prefers-reduced-motion:reduce){#wait i{animation-duration:2s}}

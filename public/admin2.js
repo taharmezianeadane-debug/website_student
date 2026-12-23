@@ -6,7 +6,8 @@ views.contenus = (id) => `<h1>Contenus</h1>${tabs('contenus', [['', 'Liste'], ['
 views.parametres = () => '<h1>Paramètres</h1>' + body(views.reglages);
 
 let regs = null;
-const A2 = () => data.cfg.insc || {};
+const IF = () => data.cfg.inscs || [];
+const anyOpen = () => IF().filter((f) => f.open).length;
 const pad = (n) => String(n).padStart(2, '0');
 const localInput = (iso) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 async function loadRegs() {
@@ -19,22 +20,25 @@ const newRegs = () => (regs || []).filter((r) => r.status === 'nouveau').length;
 const _accueil = views.accueil;
 views.accueil = (id) => {
   if (regs === null) loadRegs();
-  const extra = `<h2>Inscriptions</h2><div class="todo"><span>${A2().open ? '🟢 Ouvertes' : '🔴 Fermées'} · ${regs === null ? '…' : newRegs() + ' nouvelle(s) demande(s)'}</span><a class="btn" href="#inscriptions">Gérer</a></div><p class="row"><a class="btn" href="#formations/ajouter">+ Formation</a></p>`;
+  const extra = `<h2>Inscriptions</h2><div class="todo"><span>${anyOpen() ? '🟢 ' + anyOpen() + ' ouverte(s)' : '🔴 Toutes fermées'} · ${regs === null ? '…' : newRegs() + ' nouvelle(s) demande(s)'}</span><a class="btn" href="#inscriptions">Gérer</a></div><p class="row"><a class="btn" href="#formations/ajouter">+ Formation</a></p>`;
   return _accueil(id).replace('<h2>Actions rapides</h2>', extra + '<h2>Actions rapides</h2>');
 };
 
 const formationForm = (f) => {
   f = f || {};
-  return `<form class="card" id="fform" data-action="formation-save"><input type="hidden" name="id" value="${esc(f.id || '')}"><input type="hidden" name="image" value="${esc(f.image || '')}">
+  const gal = (f.gallery && f.gallery.length ? f.gallery : f.image ? [f.image] : []);
+  return `<form class="card" id="fform" data-action="formation-save"><input type="hidden" name="id" value="${esc(f.id || '')}"><input type="hidden" name="gallery" value="${esc(gal.join('\n'))}">
 <label>Titre<input name="title" required maxlength="150" value="${esc(f.title || '')}" placeholder="Ex : Analyse 1 — remise à niveau"></label>
-<label>Description<textarea name="desc" rows="4" maxlength="3000">${esc(f.desc || '')}</textarea></label>
+<label>Description (visible sur la page et dans l’aperçu du partage)<textarea name="desc" rows="5" maxlength="3000">${esc(f.desc || '')}</textarea></label>
+<label>Tarif (visible en grand sur la page)<input name="price" maxlength="40" value="${esc(f.price || '')}" placeholder="Ex : 3000 DA / mois"></label>
 <label>Date et heure de début<input name="date" type="datetime-local" value="${localInput(f.date)}"></label>
 <label>Durée<input name="duration" maxlength="80" value="${esc(f.duration || '')}" placeholder="Ex : 20 heures sur 4 semaines"></label>
-<label>Tarif (facultatif)<input name="price" maxlength="40" value="${esc(f.price || '')}"></label>
 <label>Nombre de places (0 = illimité)<input name="places" type="number" min="0" max="1000" value="${f.places || 0}"></label>
-<label>Photo ${f.image ? '(actuelle conservée si vide)' : ''}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>${f.image ? `<img src="${esc(f.image)}" alt="" style="max-width:160px;border-radius:8px">` : ''}
+<label>Couleur de la page<input name="color" type="color" value="${esc(f.color || '#0645d8')}"></label>
+<label>Photos (jusqu’à 8, la première sert de couverture)<input name="photo" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+${gal.length ? `<div class="gal">${gal.map((u) => `<img src="${esc(u)}" alt="" style="width:90px;height:68px;object-fit:cover;border-radius:8px">`).join('')}</div><label class="chk"><input type="checkbox" name="nophotos"> Retirer les photos actuelles</label>` : ''}
 <label>Cours et liens à partager (une ligne = <code>titre | https://lien</code>)<textarea name="links" rows="4" placeholder="Cours 1 (PDF) | https://drive.google.com/…">${esc((f.links || []).map((l) => l.title + ' | ' + l.url).join('\n'))}</textarea></label>
-<button class="pri">${f.id ? 'Enregistrer' : 'Ajouter la formation'}</button></form>`;
+<button class="pri">${f.id ? 'Enregistrer' : 'Ajouter la formation'}</button>${f.id ? `<button type="button" data-copy="${esc(location.origin + '/f/' + f.id)}">Copier le lien à partager</button>` : ''}</form>`;
 };
 views.formations = (id) => {
   const e = id && id !== 'ajouter' ? (data.cfg.formations || []).find((x) => x.id === id) : null;
@@ -44,30 +48,32 @@ views.formations = (id) => {
 
 const TPL = { soutien: ['Inscription aux cours de soutien', 'Choisissez votre niveau et laissez vos coordonnées.'], univ: ['Inscription à la formation universitaire', 'Choisissez la formation qui vous intéresse.'], libre: ['Inscription', ''] };
 const ST = { nouveau: 'Nouveau', accepte: 'Accepté', refuse: 'Refusé' };
-let rf = { q: '', s: '' };
+let rf = { q: '', s: '', f: '' };
 const regList = () => {
-  const L = (regs || []).filter((r) => (!rf.s || r.status === rf.s) && (!rf.q || (r.name + r.phone + r.targetLabel).toLowerCase().includes(rf.q.toLowerCase())));
-  return `<p><small>${L.length} demande(s)</small></p>` + (L.map((r) => `<article class="card"><b dir="auto">${esc(r.name)}</b> <span class="pill">${ST[r.status]}</span><br><small>${day(r.created)} · ${esc(r.targetLabel)}</small><br><a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>${r.email ? ' · ' + esc(r.email) : ''}${r.parent ? '<br>Parent : ' + esc(r.parent) : ''}${r.message ? `<br><i dir="auto">${esc(r.message)}</i>` : ''}<p class="row"><button data-rs="accepte" data-rid="${esc(r.id)}">Accepter</button><button data-rs="refuse" data-rid="${esc(r.id)}">Refuser</button><button data-rs="nouveau" data-rid="${esc(r.id)}">Nouveau</button><button data-rdel="${esc(r.id)}">Supprimer</button></p></article>`).join('') || '<p>Aucune demande.</p>');
+  const L = (regs || []).filter((r) => (!rf.s || r.status === rf.s) && (!rf.f || (r.form || 'main') === rf.f) && (!rf.q || (r.name + r.phone + r.targetLabel).toLowerCase().includes(rf.q.toLowerCase())));
+  return `<p><small>${L.length} demande(s)</small></p>` + (L.map((r) => `<article class="card"><b dir="auto">${esc(r.name)}</b> <span class="pill">${ST[r.status]}</span><br><small>${day(r.created)} · ${esc(r.targetLabel)}${r.formTitle ? ' · ' + esc(r.formTitle) : ''}</small><br><a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>${r.email ? ' · ' + esc(r.email) : ''}${r.parent ? '<br>Parent : ' + esc(r.parent) : ''}${r.message ? `<br><i dir="auto">${esc(r.message)}</i>` : ''}<p class="row"><button data-rs="accepte" data-rid="${esc(r.id)}">Accepter</button><button data-rs="refuse" data-rid="${esc(r.id)}">Refuser</button><button data-rs="nouveau" data-rid="${esc(r.id)}">Nouveau</button><button data-rdel="${esc(r.id)}">Supprimer</button></p></article>`).join('') || '<p>Aucune demande.</p>');
 };
 views.inscriptions = (id) => {
-  const I = A2();
   let c;
   if (id === 'reglages') {
-    const F = I.fields || {};
-    c = `<form class="card" data-action="insc-settings"><label>Type d’inscription<select name="template" id="tpl">${sel([['soutien', 'Cours de soutien (par niveau)'], ['univ', 'Formation universitaire (par formation)'], ['libre', 'Libre (par formation ou « autre »)']], I.template)}</select></label>
-<label>Titre du formulaire<input name="title" id="itl" maxlength="120" value="${esc(I.title || '')}"></label><label>Texte d’introduction<textarea name="intro" id="iin" rows="3" maxlength="600">${esc(I.intro || '')}</textarea></label>
+    const share = (f) => location.origin + '/#/inscription/' + f.id;
+    c = IF().map((I) => { const F = I.fields || {}; return `<article class="card ${I.open ? 'on' : 'off'}"><b dir="auto">${esc(I.title)}</b> <small>${I.open ? '🟢 Ouverte' : '🔴 Fermée'} · ${esc(({ soutien: 'Soutien par niveau', univ: 'Formation universitaire', libre: 'Libre' })[I.template] || '')}</small>
+<p class="row"><button class="pri" data-action="insc-toggle" data-id="${esc(I.id)}">${I.open ? 'Fermer' : 'Ouvrir'}</button><button data-copy="${esc(share(I))}">Copier le lien</button><button class="danger" data-action="insc-del" data-id="${esc(I.id)}">Supprimer</button></p>
+<details><summary>Modifier</summary><form data-action="insc-settings"><input type="hidden" name="id" value="${esc(I.id)}"><label>Type<select name="template" data-tpl>${sel([['soutien', 'Cours de soutien (par niveau)'], ['univ', 'Formation universitaire (par formation)'], ['libre', 'Libre (par formation ou « autre »)']], I.template)}</select></label>
+<label>Titre du formulaire<input name="title" maxlength="120" value="${esc(I.title || '')}"></label><label>Texte d’introduction<textarea name="intro" rows="3" maxlength="600">${esc(I.intro || '')}</textarea></label>
 <label>Date limite (facultatif)<input name="deadline" type="date" value="${esc(I.deadline || '')}"></label>
 <label class="chk"><input type="checkbox" name="f_email" ${F.email ? 'checked' : ''}> Demander l’e-mail</label><label class="chk"><input type="checkbox" name="f_parent" ${F.parent ? 'checked' : ''}> Demander le nom du parent</label><label class="chk"><input type="checkbox" name="f_message" ${F.message ? 'checked' : ''}> Zone de message</label>
-<button class="pri">Enregistrer</button></form><p><small>Les demandes sont chiffrées et visibles uniquement ici.</small></p>`;
+<button class="pri">Enregistrer</button></form></details></article>`; }).join('') +
+      `<form class="card" data-action="insc-add"><h3>+ Nouvelle inscription</h3><label>Type<select name="template">${sel([['soutien', 'Cours de soutien (par niveau)'], ['univ', 'Formation universitaire'], ['libre', 'Libre']], 'soutien')}</select></label><label>Titre<input name="title" maxlength="120" placeholder="Ex : Inscription Analyse 1"></label><button class="pri">Créer (fermée par défaut)</button></form><p><small>Les demandes sont chiffrées et visibles uniquement ici. Chaque inscription a son propre lien à partager.</small></p>`;
   } else {
     if (regs === null) loadRegs();
-    c = regs === null ? '<p>Chargement…</p>' : `<div class="filters"><input data-rf="q" type="search" placeholder="Rechercher" value="${esc(rf.q)}"><select data-rf="s">${sel(Object.entries(ST), rf.s, 'Tous')}</select></div><p><button id="csv">Exporter en CSV</button></p><div id="rlist">${regList()}</div>`;
+    c = regs === null ? '<p>Chargement…</p>' : `<div class="filters"><input data-rf="q" type="search" placeholder="Rechercher" value="${esc(rf.q)}"><select data-rf="s">${sel(Object.entries(ST), rf.s, 'Tous')}</select><select data-rf="f">${sel(IF().map((f) => [f.id, f.title]), rf.f, 'Toutes les inscriptions')}</select></div><p><button id="csv">Exporter en CSV</button></p><div id="rlist">${regList()}</div>`;
   }
-  return `<h1>Inscriptions</h1><div class="card ${I.open ? 'on' : 'off'}"><b>${I.open ? '🟢 Inscriptions ouvertes' : '🔴 Inscriptions fermées'}</b><p><button class="pri" data-action="insc-toggle">${I.open ? 'Fermer les inscriptions' : 'Ouvrir les inscriptions'}</button></p></div>${tabs('inscriptions', [['', 'Demandes' + (newRegs() ? ' (' + newRegs() + ')' : '')], ['reglages', 'Réglages']], id)}${c}`;
+  return `<h1>Inscriptions</h1><p><small>${anyOpen() ? '🟢 ' + anyOpen() + ' ouverte(s)' : '🔴 Toutes fermées'} sur ${IF().length}</small></p>${tabs('inscriptions', [['', 'Demandes' + (newRegs() ? ' (' + newRegs() + ')' : '')], ['reglages', 'Mes inscriptions']], id)}${c}`;
 };
 
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'tpl') { const T0 = TPL[e.target.value]; $('itl').value = T0[0]; $('iin').value = T0[1]; }
+  if (e.target.dataset.tpl !== undefined) { const T0 = TPL[e.target.value], fm = e.target.form; fm.elements.title.value = T0[0]; fm.elements.intro.value = T0[1]; }
   const k = e.target.dataset.rf; if (k) { rf[k] = e.target.value; $('rlist').innerHTML = regList(); }
 });
 document.addEventListener('input', (e) => { const k = e.target.dataset.rf; if (k) { rf[k] = e.target.value; $('rlist').innerHTML = regList(); } });
@@ -82,7 +88,7 @@ $('app').addEventListener('click', (e) => {
   if (b.dataset.rs) { e.stopImmediatePropagation(); regAct({ action: 'status', id: b.dataset.rid, status: b.dataset.rs }); }
   else if (b.dataset.rdel) { e.stopImmediatePropagation(); if (confirm('Supprimer cette demande ?')) regAct({ action: 'delete', id: b.dataset.rdel }); }
   else if (b.id === 'csv') {
-    const rows = [['Date', 'Nom', 'Téléphone', 'E-mail', 'Parent', 'Inscription', 'Message', 'Statut'], ...regs.map((r) => [r.created, r.name, r.phone, r.email, r.parent, r.targetLabel, r.message, ST[r.status]])];
+    const rows = [['Date', 'Nom', 'Téléphone', 'E-mail', 'Parent', 'Choix', 'Formulaire', 'Message', 'Statut'], ...regs.map((r) => [r.created, r.name, r.phone, r.email, r.parent, r.targetLabel, r.formTitle, r.message, ST[r.status]])];
     const u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((x) => x.map(csvCell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     Object.assign(document.createElement('a'), { href: u, download: 'inscriptions.csv' }).click();
     setTimeout(() => URL.revokeObjectURL(u), 5000);
@@ -113,8 +119,14 @@ $('app').addEventListener('submit', async (e) => {
   delete v.photo;
   btn.disabled = true;
   try {
-    const file = f.photo.files[0];
-    if (file) { const up = await send('/api/admin?kind=image&filename=formation.jpg', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: await shrink(file) }); if (!up) { btn.disabled = false; return; } v.image = up.url; }
+    let gal = v.nophotos ? [] : String(v.gallery || '').split('\n').filter(Boolean);
+    delete v.nophotos;
+    for (const file of [...f.photo.files].slice(0, 8)) {
+      const up = await send('/api/admin?kind=image&filename=formation.jpg', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: await shrink(file) });
+      if (!up) { btn.disabled = false; return; }
+      gal.push(up.url);
+    }
+    gal = gal.slice(0, 8); v.gallery = gal.join('\n'); v.image = gal[0] || '';
     if (v.date) v.date = new Date(v.date).toISOString();
     const wasNew = !v.id;
     await config({ action: 'formation-save', ...v });
@@ -148,8 +160,9 @@ document.addEventListener('click', async (e) => {
     if (item) toast('Supprimé.', () => config({ action: 'restore-item', list, item }).then(() => toast('Rétabli.')));
   } else if (b.dataset.action === 'insc-toggle') {
     e.stopPropagation(); e.preventDefault();
-    await config({ action: 'insc-toggle' });
-    toast(A2().open ? 'Inscriptions ouvertes.' : 'Inscriptions fermées.');
+    await config({ action: 'insc-toggle', id: b.dataset.id });
+    const F = IF().find((x) => x.id === b.dataset.id);
+    toast(F && F.open ? 'Inscription ouverte.' : 'Inscription fermée.');
   }
 }, true);
 $('app').addEventListener('submit', (e) => { const a = e.target.dataset.action; if (a && !/formation-save|meet-add/.test(a)) setTimeout(() => toast('Enregistré.'), 400); }, true);
@@ -205,4 +218,10 @@ $('app').addEventListener('click', (e) => {
   const u = URL.createObjectURL(new Blob([JSON.stringify(data.cfg, null, 2)], { type: 'application/json' }));
   Object.assign(document.createElement('a'), { href: u, download: 'sauvegarde-tahar-learning-' + new Date().toISOString().slice(0, 10) + '.json' }).click();
   setTimeout(() => URL.revokeObjectURL(u), 5000);
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast('Lien copié.'); } catch (x) { prompt('Copiez ce lien :', b.dataset.copy); }
 });

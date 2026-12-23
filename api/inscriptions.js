@@ -66,8 +66,8 @@ module.exports = async (req, res) => {
     // inscription publique
     if (d.hp) return res.status(200).json({ ok: true });                 // anti-spam : champ piège
     if (!(Date.now() - Number(d.t0) > 3000)) return res.status(400).json({ error: 'invalid' }); // trop rapide
-    const c = await cfg.read(), I = c.insc || {};
-    if (!I.open || (I.deadline && Date.now() > Date.parse(I.deadline + 'T23:59:59'))) return res.status(403).json({ error: 'closed' });
+    const c = await cfg.read(), FS = c.inscs || [], I = FS.find((x) => x.id === d.form) || FS.find((x) => x.open) || FS[0] || {};
+    if (!I.id || !I.open || (I.deadline && Date.now() > Date.parse(I.deadline + 'T23:59:59'))) return res.status(403).json({ error: 'closed' });
     const name = str(d.name, 80), phone = str(d.phone, 24), email = str(d.email, 120);
     if (name.length < 2 || !/^[+\d][\d\s().-]{6,19}$/.test(phone) || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return res.status(400).json({ error: 'invalid' });
     if (d.consent !== true) return res.status(400).json({ error: 'consent' });
@@ -84,14 +84,14 @@ module.exports = async (req, res) => {
       label = f.title;
     }
     const rs = await all();
-    const act = rs.filter((r) => r.target === target && r.status !== 'refuse');
+    const act = rs.filter((r) => r.target === target && (r.form || 'main') === I.id && r.status !== 'refuse');
     if (act.some((r) => r.phone.replace(/\D/g, '') === phone.replace(/\D/g, ''))) return res.status(409).json({ error: 'dup' });
     if (kind !== 'soutien' && target !== 'autre') {
       const f = c.formations.find((x) => x.id === target);
       if (f.places > 0 && act.length >= f.places) return res.status(409).json({ error: 'full' });
     }
     const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-    const rec = { id, created: new Date().toISOString(), name, phone, email, parent: str(d.parent, 80), message: str(d.message, 500), target, targetLabel: label, kind, status: 'nouveau' };
+    const rec = { id, created: new Date().toISOString(), name, phone, email, parent: str(d.parent, 80), message: str(d.message, 500), target, targetLabel: label, kind, form: I.id, formTitle: I.title || '', status: 'nouveau' };
     await put('insc/' + id + '.enc', enc(rec), { access: 'public', addRandomSuffix: true, contentType: 'text/plain' });
     rs.push(rec);
     await recount(rs);

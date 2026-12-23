@@ -41,5 +41,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/f/:id",
+      "destination": "/api/share?f=:id"
+    }
   ]
 }

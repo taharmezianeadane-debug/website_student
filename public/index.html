@@ -52,7 +52,7 @@ function meetHtml(level) {
     const D = Math.floor(left / 1440), H = Math.floor((left % 1440) / 60), M = left % 60;
     const cd = D ? `${D} ${t('d')} ${H} ${t('h')}` : H ? `${H} ${t('h')} ${M} ${t('min')}` : `${M} ${t('min')}`;
     const when = new Date(m.start).toLocaleString(loc(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-    return `<article class="meet ${live ? 'live' : ''}">${DECO}<div><span class="pill">${live ? '<i></i>' + t('live') : '🎥 ' + t('meet')}</span><h3 dir="auto">${esc(m.title)}</h3><small>${esc(m.niveau || t('allLevels'))} · ${when}</small>${live ? '' : `<p class="cd">${t('startsIn')} <b>${cd}</b></p>`}</div><div class="row"><a class="btn join" target="_blank" rel="noopener" href="${safe(m.url)}">${t('join')}</a>${live ? '' : `<a class="btn cal" download="cours.ics" href="${ics(m)}">📅 ${t('cal')}</a>`}</div></article>`;
+    return `<article class="meet ${live ? 'live' : ''}">${DECO}<div><span class="pill">${live ? '<i></i>' + t('live') : '🎥 ' + t('meet')}</span><h3 dir="auto">${esc(m.title)}</h3><small>${esc(m.niveau || t('allLevels'))} · ${when}</small>${live ? '' : `<p class="cd">${t('startsIn')} <b>${cd}</b></p>`}</div><div class="row"><a class="btn join" target="_blank" rel="noopener" href="${safe(m.url)}">${t('join')}</a><button class="cal" data-surl="${safe(m.url)}" data-st="${esc(m.title)}">${t('shareF')}</button>${live ? '' : `<a class="btn cal" download="cours.ics" href="${ics(m)}">📅 ${t('cal')}</a>`}</div></article>`;
   }).join('');
 }
 
@@ -112,9 +112,10 @@ function render() {
   $('lang').textContent = t('lang'); $('menu').setAttribute('aria-label', t('menu'));
   $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>🏠 ${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${color(i)}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${iconOf(l.name)} ${esc(l.name)}</a>`).join('') + (data.cfg.niveaux.some((l) => hasBac(l.name)) ? `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>🏆 ${t('bac')}</a>` : '') + navExtra(k);
   const state = (data.error ? `<div class="alert">${t('err')}</div>` : '') + (data.syncing ? `<p><small>${t('sync')}</small></p>` : '');
-  const main = k === 'formations' ? formationsPage() : k === 'formation' ? formationPage(n) : k === 'inscription' ? signupPage(n) : k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
+  const main = k === 'formations' ? formationsPage() : k === 'formation' ? formationPage(n) : k === 'inscription' ? signupPage(n, tab) : k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
   $('app').innerHTML = state + main + `<p><button data-page>${t('sharePage')}</button></p>`;
   $('foot').innerHTML = footHtml();
+  waitPill();
 }
 async function share(title, url) {
   try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); alert(t('copied')); } } catch {}

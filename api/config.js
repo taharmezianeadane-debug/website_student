@@ -12,7 +12,7 @@ const STEPS = ['resume', 'video', 'exos', 'corr'];
 const FIL = ['sci', 'math', 'tech', 'gest', 'lit', 'lang'];
 
 const DEFAUT = {
-  insc: { open: false, template: 'soutien', title: 'Inscription aux cours de soutien', intro: '', deadline: '', fields: { email: true, parent: true, message: true } },
+  inscs: [{ id: 'main', open: false, template: 'soutien', title: 'Inscription aux cours de soutien', intro: '', deadline: '', fields: { email: true, parent: true, message: true } }],
   formations: [],
   counts: {},
   chapStyle: {},
@@ -40,7 +40,9 @@ async function read() {
   }
   const r = await fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible.'); }
-  const c = { ...structuredClone(DEFAUT), ...(await r.json()) };
+  const raw = await r.json();
+  const c = { ...structuredClone(DEFAUT), ...raw };
+  if (!Array.isArray(raw.inscs) && raw.insc) c.inscs = [{ id: 'main', ...raw.insc }];
   c.niveaux = c.niveaux.map((n) => (typeof n === 'string' ? { id: n, name: n, drive: [] } : n));
   return c;
 }
@@ -110,15 +112,26 @@ function apply(c, d) {
     if (d.hide === 'hide') c.hidden = [...new Set([...c.hidden, ...ids])];
     if (d.hide === 'show') c.hidden = c.hidden.filter((x) => !ids.includes(x));
   } else if (d.action === 'insc-toggle') {
-    c.insc.open = !c.insc.open;
+    const F = c.inscs.find((x) => x.id === d.id);
+    if (!F) return 'Inscription introuvable.';
+    F.open = !F.open;
+  } else if (d.action === 'insc-add') {
+    if (c.inscs.length >= 10) return 'Maximum 10 inscriptions.';
+    const tpl = ['soutien', 'univ', 'libre'].includes(d.template) ? d.template : 'soutien';
+    c.inscs.push({ id, open: false, template: tpl, title: clean(d.title, 120) || 'Nouvelle inscription', intro: '', deadline: '', fields: { email: true, parent: tpl === 'soutien', message: true } });
+  } else if (d.action === 'insc-del') {
+    c.inscs = c.inscs.filter((x) => x.id !== d.id);
   } else if (d.action === 'insc-settings') {
-    c.insc = { ...c.insc, template: ['soutien', 'univ', 'libre'].includes(d.template) ? d.template : 'soutien', title: clean(d.title, 120), intro: clean(d.intro, 600), deadline: /^\d{4}-\d\d-\d\d$/.test(d.deadline || '') ? d.deadline : '', fields: { email: !!d.f_email, parent: !!d.f_parent, message: !!d.f_message } };
+    const F = c.inscs.find((x) => x.id === d.id);
+    if (!F) return 'Inscription introuvable.';
+    Object.assign(F, { template: ['soutien', 'univ', 'libre'].includes(d.template) ? d.template : 'soutien', title: clean(d.title, 120), intro: clean(d.intro, 600), deadline: /^\d{4}-\d\d-\d\d$/.test(d.deadline || '') ? d.deadline : '', fields: { email: !!d.f_email, parent: !!d.f_parent, message: !!d.f_message } });
   } else if (d.action === 'formation-save') {
     const title = clean(d.title, 150), image = clean(d.image, 400);
     if (!title) return 'Titre obligatoire.';
     if (image && !/^https:\/\//.test(image)) return 'Image invalide.';
     const links = String(d.links || '').split('\n').slice(0, 20).map((l) => { const m = l.split('|'), url = clean(m.pop(), 400), lt = clean(m.join('|'), 100); return /^https:\/\//.test(url) ? { title: lt || url, url } : null; }).filter(Boolean);
-    const f = { title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links };
+    const gal = (Array.isArray(d.gallery) ? d.gallery : String(d.gallery || '').split('\n')).map((x) => clean(x, 400)).filter((x) => /^https:\/\//.test(x)).slice(0, 8);
+    const f = { gallery: gal, color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links };
     const old = c.formations.find((x) => x.id === d.id);
     if (old) Object.assign(old, f); else c.formations = [{ id, created: new Date().toISOString(), ...f }, ...c.formations].slice(0, 100);
   } else if (d.action === 'level-opts') {
