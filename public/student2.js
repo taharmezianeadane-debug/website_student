@@ -1,6 +1,8 @@
 /* Inscriptions + formations (espace élèves) */
-Object.assign(T.fr, { formations: 'Formations', register: "S'inscrire", regClosed: 'Inscriptions fermées', regOpen: 'Inscriptions ouvertes', closedMsg: "Les inscriptions sont fermées pour le moment. Revenez bientôt !", name: 'Nom et prénom', phone: 'Téléphone', email: 'E-mail (facultatif)', parent: 'Nom du parent (facultatif)', msg: 'Message (facultatif)', consent: "J'accepte que mes informations soient utilisées pour me contacter au sujet de cette inscription.", send: 'Envoyer ma demande', thanks: 'Merci ! Votre demande est enregistrée. Vous serez contacté(e) bientôt.', full: 'Complet', places: 'places restantes', date: 'Date', duration: 'Durée', price: 'Tarif', materials: 'Cours et liens', ended: 'Terminée', upcoming: 'À venir', open: 'Ouverte', details: 'Voir le détail', allFormations: 'Toutes les formations', chooseLvl: 'Niveau', chooseF: 'Formation', other: 'Autre', noF: 'Aucune formation pour le moment.', shareF: 'Partager', openL: 'Ouvrir', e_closed: 'Les inscriptions sont fermées.', e_full: 'Cette formation est complète.', e_dup: 'Vous êtes déjà inscrit(e) avec ce numéro.', e_invalid: 'Vérifiez les champs (nom, téléphone, e-mail).', e_consent: 'Veuillez accepter la case de consentement.', e_server: 'Erreur du serveur, réessayez.', before: 'Date limite', wait: 'Veuillez patienter, chargement des sujets…', pickReg: 'Choisissez une inscription', gallery: 'Photos' });
-Object.assign(T.ar, { formations: 'التكوينات', register: 'سجّل الآن', regClosed: 'التسجيل مغلق', regOpen: 'التسجيل مفتوح', closedMsg: 'التسجيل مغلق حاليًا. عُد قريبًا!', name: 'الاسم واللقب', phone: 'الهاتف', email: 'البريد الإلكتروني (اختياري)', parent: 'اسم الولي (اختياري)', msg: 'رسالة (اختياري)', consent: 'أوافق على استخدام معلوماتي للتواصل معي بخصوص هذا التسجيل.', send: 'إرسال طلبي', thanks: 'شكرًا! تم تسجيل طلبك وسيتم التواصل معك قريبًا.', full: 'مكتمل', places: 'مقاعد متبقية', date: 'التاريخ', duration: 'المدة', price: 'السعر', materials: 'الدروس والروابط', ended: 'منتهية', upcoming: 'قريبًا', open: 'مفتوحة', details: 'عرض التفاصيل', allFormations: 'كل التكوينات', chooseLvl: 'المستوى', chooseF: 'التكوين', other: 'آخر', noF: 'لا توجد تكوينات حاليًا.', shareF: 'مشاركة', openL: 'فتح', e_closed: 'التسجيل مغلق.', e_full: 'هذا التكوين مكتمل.', e_dup: 'أنت مسجّل بالفعل بهذا الرقم.', e_invalid: 'تحقق من الحقول (الاسم، الهاتف، البريد).', e_consent: 'يرجى الموافقة على خانة الموافقة.', e_server: 'خطأ في الخادم، أعد المحاولة.', before: 'آخر أجل', wait: 'يرجى انتظار تحميل المواضيع…', pickReg: 'اختر التسجيل', gallery: 'الصور' });
+Object.assign(T.fr, { formations: 'Formations', register: "S'inscrire", regClosed: 'Inscriptions fermées', regOpen: 'Inscriptions ouvertes', closedMsg: "Les inscriptions sont fermées pour le moment. Revenez bientôt !", name: 'Nom et prénom', phone: 'Téléphone', email: 'E-mail (facultatif)', parent: 'Nom du parent (facultatif)', msg: 'Message (facultatif)', consent: "J'accepte que mes informations soient utilisées pour me contacter au sujet de cette inscription.", send: 'Envoyer ma demande', thanks: 'Merci ! Votre demande est enregistrée. Vous serez contacté(e) bientôt.', full: 'Complet', places: 'places restantes', date: 'Date', duration: 'Durée', price: 'Tarif', materials: 'Cours et liens', ended: 'Terminée', upcoming: 'À venir', open: 'Ouverte', details: 'Voir le détail', allFormations: 'Toutes les formations', chooseLvl: 'Niveau', chooseF: 'Formation', other: 'Autre', noF: 'Aucune formation pour le moment.', shareF: 'Partager', openL: 'Ouvrir', e_closed: 'Les inscriptions sont fermées.', e_full: 'Cette formation est complète.', e_dup: 'Vous êtes déjà inscrit(e) avec ce numéro.', e_invalid: 'Vérifiez les champs (nom, téléphone, e-mail).', e_consent: 'Veuillez accepter la case de consentement.', e_server: 'Erreur du serveur, réessayez.', before: 'Date limite', wait: 'Chargement des sujets en cours…', pickReg: 'Choisissez une inscription', gallery: 'Photos' });
+Object.assign(T.ar, { formations: 'التكوينات', register: 'سجّل الآن', regClosed: 'التسجيل مغلق', regOpen: 'التسجيل مفتوح', closedMsg: 'التسجيل مغلق حاليًا. عُد قريبًا!', name: 'الاسم واللقب', phone: 'الهاتف', email: 'البريد الإلكتروني (اختياري)', parent: 'اسم الولي (اختياري)', msg: 'رسالة (اختياري)', consent: 'أوافق على استخدام معلوماتي للتواصل معي بخصوص هذا التسجيل.', send: 'إرسال طلبي', thanks: 'شكرًا! تم تسجيل طلبك وسيتم التواصل معك قريبًا.', full: 'مكتمل', places: 'مقاعد متبقية', date: 'التاريخ', duration: 'المدة', price: 'السعر', materials: 'الدروس والروابط', ended: 'منتهية', upcoming: 'قريبًا', open: 'مفتوحة', details: 'عرض التفاصيل', allFormations: 'كل التكوينات', chooseLvl: 'المستوى', chooseF: 'التكوين', other: 'آخر', noF: 'لا توجد تكوينات حاليًا.', shareF: 'مشاركة', openL: 'فتح', e_closed: 'التسجيل مغلق.', e_full: 'هذا التكوين مكتمل.', e_dup: 'أنت مسجّل بالفعل بهذا الرقم.', e_invalid: 'تحقق من الحقول (الاسم، الهاتف، البريد).', e_consent: 'يرجى الموافقة على خانة الموافقة.', e_server: 'خطأ في الخادم، أعد المحاولة.', before: 'آخر أجل', wait: 'جاري تحميل المواضيع ...', pickReg: 'اختر التسجيل', gallery: 'الصور' });
+Object.assign(T.fr, { level: 'Niveau demandé', subject: 'Matière', teacher: 'Enseignant', objectives: 'Objectifs pédagogiques', program: 'Programme détaillé', degYes: 'Formation diplômante', degNo: 'Non diplômante', news: 'Nouveautés et annonces', updated: 'Mis à jour', c_cours: 'Cours PDF', c_resume: 'Résumés', c_exos: 'Exercices', c_corriges: 'Séries corrigées', c_examens: "Anciens sujets d'examens", c_videos: 'Vidéos explicatives', closedTitle: 'Inscription indisponible' });
+Object.assign(T.ar, { level: 'المستوى المطلوب', subject: 'المادة', teacher: 'الأستاذ', objectives: 'الأهداف البيداغوجية', program: 'البرنامج المفصل', degYes: 'تكوين مؤهِّل (شهادة)', degNo: 'غير مؤهِّل', news: 'المستجدات والإعلانات', updated: 'آخر تحديث', c_cours: 'دروس PDF', c_resume: 'ملخصات', c_exos: 'تمارين', c_corriges: 'سلاسل مصححة', c_examens: 'مواضيع امتحانات سابقة', c_videos: 'فيديوهات شرح', closedTitle: 'التسجيل غير متاح' });
 Object.assign(T.fr, { bio1: 'Licencié en systèmes informatiques', bio2: 'Spécialiste en intelligence artificielle', bio3: 'Professeur de mathématiques', rights: 'Tous droits réservés' });
 Object.assign(T.ar, { bio1: 'ليسانس في نظم المعلومات', bio2: 'متخصص في الذكاء الاصطناعي', bio3: 'أستاذ رياضيات', rights: 'جميع الحقوق محفوظة' });
 
@@ -20,11 +22,16 @@ function footHtml() {
 }
 
 /* Fenêtre d'attente pendant le chargement des sujets */
+let waitSince = 0;
 function waitPill() {
   let w = document.getElementById('wait');
-  if (!w) { w = document.createElement('div'); w.id = 'wait'; w.setAttribute('role', 'status'); w.innerHTML = '<i></i><span></span>'; document.body.appendChild(w); }
-  w.lastChild.textContent = t('wait');
-  w.classList.toggle('on', !data.loaded || !!data.syncing);
+  if (!w) { w = document.createElement('div'); w.id = 'wait'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-live', 'polite'); w.innerHTML = '<div class="wbox"><img src="/logo-96.png" alt="" width="64" height="49"><i></i><b></b></div>'; document.body.appendChild(w); }
+  w.querySelector('b').textContent = t('wait');
+  const busy = (!data.loaded || !!data.syncing) && !data.error;
+  if (busy && !waitSince) waitSince = Date.now();
+  if (!busy) waitSince = 0;
+  w.classList.toggle('on', busy && Date.now() - waitSince < 15000); // ne bloque jamais plus de 15 s
+  if (busy) setTimeout(waitPill, 15100 - (Date.now() - waitSince));
 }
 
 /* Inscriptions (plusieurs formulaires) */
@@ -47,21 +54,29 @@ function fCard(f, i) {
 function formationsPage() {
   return `<h1>${t('formations')}</h1>` + (FS().length ? `<div class="grid">${FS().map(fCard).join('')}</div>` : `<p>${t('noF')}</p>`);
 }
+const RCATS = [['cours', '📄'], ['resume', '📝'], ['exos', '✏️'], ['corriges', '✅'], ['examens', '🎓'], ['videos', '▶️']];
 function formationPage(id) {
   const i = FS().findIndex((f) => f.id === id), f = FS()[i];
   if (!f) return `<p>${t('noF')}</p><p><a class="btn" href="#/formations">${t('allFormations')}</a></p>`;
   const url = location.origin + '/f/' + f.id, L = left(f), s = fStatus(f);
   const rows = [[t('date'), fDate(f)], [t('duration'), esc(f.duration || '')], [t('places'), L === null ? '' : L]].filter((r) => r[1] !== '');
-  const links = (f.links || []).map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener" dir="auto">${esc(l.title)}</a> <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('openL')}</a> ${shareBtn(l.url, l.title)}</li>`).join('');
   const cal = f.date ? `<a class="btn" download="formation.ics" href="${ics({ id: f.id, title: f.title, start: f.date, url })}">${t('cal')}</a>` : '';
   const gal = (f.gallery || []).slice(1);
-  const reg = s === 'open' && isOpen() ? `<a class="btn pri" href="#/inscription/${esc(f.id)}">${t('register')}</a>` : '';
-  return `<p><a href="#/formations">← ${t('formations')}</a></p><article class="fdetail" style="--c:${f.color || '#0645d8'}">${fImg(f, i)}${gal.length ? `<div class="gal">${gal.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>` : ''}${fBadge(f)}<h1 dir="auto">${esc(f.title)}</h1>` +
+  const reg = s === 'open' && isOpen() ? `<a class="btn pri big" href="#/inscription/${esc(f.id)}">✍️ ${t('register')}</a>` : `<button class="pri big" data-closed>${t(s === 'ended' ? 'ended' : s === 'full' ? 'full' : 'regClosed')}</button>`;
+  const chips = [f.level && ['🎯', t('level'), f.level], f.subject && ['📘', t('subject'), f.subject], f.teacher && ['👨‍🏫', t('teacher'), f.teacher]].filter(Boolean).map((c) => `<span class="chip">${c[0]} <small>${c[1]}</small> <b dir="auto">${esc(c[2])}</b></span>`).join('');
+  const deg = f.degree ? `<span class="pill ${f.degree === 'oui' ? 'st-open' : 'st-ended'}">${f.degree === 'oui' ? '🎓 ' + t('degYes') : t('degNo')}</span>` : '';
+  const sec = (ic, title, body) => body ? `<section class="fsec"><h2>${ic} ${title}</h2>${body}</section>` : '';
+  const obj = (f.objectives || []).length ? `<ul class="objs">${f.objectives.map((o) => `<li dir="auto">${esc(o)}</li>`).join('')}</ul>` : '';
+  const prog = (f.program || []).length ? `<ol class="prog">${f.program.map((l) => { const [a, ...r] = l.split('|'); return `<li><b dir="auto">${esc(a.trim())}</b>${r.length ? `<span dir="auto">${esc(r.join('|').trim())}</span>` : ''}</li>`; }).join('')}</ol>` : '';
+  const FL = Array.isArray(f.links) ? f.links : String(f.links || '').split('\n').map((x) => x.split('|')).filter((x) => /^https?:/.test((x[1] || x[0]).trim())).map((x) => ({ title: x.length > 1 ? x[0].trim() : x[0].trim(), url: (x[1] || x[0]).trim() }));
+  const res = RCATS.map(([c, ic]) => { const L2 = FL.filter((l) => (l.cat || 'cours') === c); return L2.length ? `<details class="rcat" open><summary>${ic} ${t('c_' + c)} <small>(${L2.length})</small></summary><ul class="flinks">${L2.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener" dir="auto">${esc(l.title)}</a> <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('openL')}</a> ${shareBtn(l.url, l.title)}</li>`).join('')}</ul></details>` : ''; }).join('');
+  const news = (f.news || []).length ? `<ul class="news">${f.news.map((n) => `<li dir="auto">${esc(n)}</li>`).join('')}</ul>${f.newsAt ? `<small>${t('updated')} : ${day(f.newsAt)}</small>` : ''}` : '';
+  return `<p><a href="#/formations">← ${t('formations')}</a></p><article class="fdetail" style="--c:${f.color || '#0645d8'}">${fImg(f, i)}${gal.length ? `<div class="gal">${gal.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>` : ''}<div class="badges">${fBadge(f)}${deg}</div><h1 dir="auto">${esc(f.title)}</h1>${chips ? `<div class="chips">${chips}</div>` : ''}` +
     (f.price ? `<div class="bigprice"><small>${t('price')}</small><b>${esc(f.price)}</b></div>` : '') +
     (rows.length ? `<dl class="facts">${rows.map((r) => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : '') +
     (f.desc ? `<p class="fdesc" dir="auto">${esc(f.desc).replace(/\n/g, '<br>')}</p>` : '') +
-    (links ? `<h2>${t('materials')}</h2><ul class="flinks">${links}</ul>` : '') +
-    `<p class="acts">${reg}${cal}${shareBtn(url, f.title)}</p></article>`;
+    sec('🎯', t('objectives'), obj) + sec('🗂️', t('program'), prog) + sec('📚', t('materials'), res) + sec('📢', t('news'), news) +
+    `<p class="acts sticky">${reg}${cal}${shareBtn(url, f.title)}</p></article>`;
 }
 
 function formFields(F, target) {
@@ -113,10 +128,13 @@ document.addEventListener('submit', async (e) => {
   try {
     const r = await fetch('/api/inscriptions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok) { f.outerHTML = `<div class="thanks"><div class="ok">✓</div><p>${t('thanks')}</p><p><a class="btn" href="#/">${t('home')}</a></p></div>`; return; }
+    if (r.ok) { modal({ icon: '🎉', text: t('thanks'), ok: 'OK' }); f.outerHTML = `<div class="thanks"><div class="ok">✓</div><p>${t('thanks')}</p><p><a class="btn" href="#/">${t('home')}</a></p></div>`; return; }
     m.textContent = t('e_' + (d.error || 'server')) || t('e_server');
+    modal({ icon: '⚠️', text: m.textContent, ok: 'OK' });
   } catch (x) { m.textContent = t('e_server'); }
   btn.disabled = false;
 });
 new MutationObserver(() => { const f = document.getElementById('signup'); if (f && !f.dataset.t0) f.dataset.t0 = Date.now(); }).observe(document.body, { childList: true, subtree: true });
 document.body.classList.add('fresh'); setTimeout(() => document.body.classList.remove('fresh'), 1200);
+
+document.addEventListener('click', (e) => { if (e.target.closest('[data-closed]')) modal({ icon: '🔒', title: t('closedTitle'), text: isOpen() ? t('e_full') : t('closedMsg'), ok: 'OK' }); });

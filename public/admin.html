@@ -132,8 +132,8 @@ $('app').addEventListener('click', async (e) => {
   if (!b || b.dataset.rs || b.dataset.rdel || b.id === 'csv') return;
   const d = b.dataset;
   if (d.edit) { edit = d.edit; dirty = false; if (route()[0] !== 'niveau') location.hash = 'communication'; render(); scrollTo(0, 0); }
-  else if (d.file && confirm('Supprimer ce fichier ?')) { if (await send('/api/admin?id=' + encodeURIComponent(d.file), { method: 'DELETE', headers: {} })) await loadData(refresh); }
-  else if (d.action && (!d.action.endsWith('-del') || confirm('Supprimer ?'))) config({ action: d.action, id: d.id });
+  else if (d.file) { if (await ask('Supprimer ce fichier ?') && await send('/api/admin?id=' + encodeURIComponent(d.file), { method: 'DELETE', headers: {} })) await loadData(refresh); }
+  else if (d.action) { if (!d.action.endsWith('-del') || await ask('Supprimer ?')) config({ action: d.action, id: d.id }); }
 });
 addEventListener('hashchange', () => { dirty = false; if (!['communication', 'niveau'].includes(route()[0])) edit = ''; render(); scrollTo(0, 0); });
 if (pwd) fetch('/api/admin', { headers: H() }).then((r) => r.ok && enter());

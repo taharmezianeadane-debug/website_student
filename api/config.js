@@ -124,15 +124,20 @@ function apply(c, d) {
   } else if (d.action === 'insc-settings') {
     const F = c.inscs.find((x) => x.id === d.id);
     if (!F) return 'Inscription introuvable.';
-    Object.assign(F, { template: ['soutien', 'univ', 'libre'].includes(d.template) ? d.template : 'soutien', title: clean(d.title, 120), intro: clean(d.intro, 600), deadline: /^\d{4}-\d\d-\d\d$/.test(d.deadline || '') ? d.deadline : '', fields: { email: !!d.f_email, parent: !!d.f_parent, message: !!d.f_message } });
+    Object.assign(F, { template: ['soutien', 'univ', 'libre'].includes(d.template) ? d.template : 'soutien', title: clean(d.title, 120), intro: clean(d.intro, 600), deadline: /^\d{4}-\d\d-\d\d$/.test(d.deadline || '') ? d.deadline : '', sessionLimit: Math.max(0, Math.min(200, parseInt(d.sessionLimit, 10) || 0)), fields: { email: !!d.f_email, parent: !!d.f_parent, message: !!d.f_message } });
   } else if (d.action === 'formation-save') {
     const title = clean(d.title, 150), image = clean(d.image, 400);
     if (!title) return 'Titre obligatoire.';
     if (image && !/^https:\/\//.test(image)) return 'Image invalide.';
-    const links = String(d.links || '').split('\n').slice(0, 20).map((l) => { const m = l.split('|'), url = clean(m.pop(), 400), lt = clean(m.join('|'), 100); return /^https:\/\//.test(url) ? { title: lt || url, url } : null; }).filter(Boolean);
+    const CATS = ['cours', 'resume', 'exos', 'corriges', 'examens', 'videos'];
+    const rawLinks = Array.isArray(d.links) ? d.links : String(d.links || '').split('\n').map((l) => { const m = l.split('|'), url = m.pop(); return { title: m.join('|'), url, cat: 'cours' }; });
+    const links = rawLinks.slice(0, 80).map((l) => { const url = clean(l && l.url, 400); return /^https:\/\//.test(url) ? { title: clean(l.title, 100) || url, url, cat: CATS.includes(l.cat) ? l.cat : 'cours' } : null; }).filter(Boolean);
+    const lines = (v, n, w) => (Array.isArray(v) ? v : String(v || '').split('\n')).map((x) => clean(x, w)).filter(Boolean).slice(0, n);
     const gal = (Array.isArray(d.gallery) ? d.gallery : String(d.gallery || '').split('\n')).map((x) => clean(x, 400)).filter((x) => /^https:\/\//.test(x)).slice(0, 8);
-    const f = { gallery: gal, color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links };
+    const f = { gallery: gal, color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', title, desc: clean(d.desc, 3000), date: d.date && !isNaN(new Date(d.date)) ? new Date(d.date).toISOString() : '', duration: clean(d.duration, 80), price: clean(d.price, 40), places: Math.max(0, Math.min(1000, parseInt(d.places, 10) || 0)), image, links, level: clean(d.level, 80), subject: clean(d.subject, 80), teacher: clean(d.teacher, 80), degree: ['oui', 'non'].includes(d.degree) ? d.degree : '', objectives: lines(d.objectives, 12, 200), program: lines(d.program, 30, 300), news: lines(d.news, 10, 300) };
     const old = c.formations.find((x) => x.id === d.id);
+    if (old && JSON.stringify(old.news || []) === JSON.stringify(f.news)) f.newsAt = old.newsAt; else f.newsAt = f.news.length ? new Date().toISOString() : '';
+    if (!old) f.newsAt = f.news.length ? new Date().toISOString() : '';
     if (old) Object.assign(old, f); else c.formations = [{ id, created: new Date().toISOString(), ...f }, ...c.formations].slice(0, 100);
   } else if (d.action === 'level-opts') {
     const n = c.niveaux.find((x) => x.id === d.id);

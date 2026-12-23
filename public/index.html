@@ -64,7 +64,7 @@ const chapOf = (n) => { const m = {}; lvlDocs(n).forEach((d) => (m[d.chapter] = 
 const textList = (n, tab) => {
   const w = q.toLowerCase();
   const s = lvlDocs(n).filter((d) => `${d.title} ${d.chapter}`.toLowerCase().includes(w));
-  return feed(tab === 'sujets' ? s : [...(q ? [] : notes(n)), ...s].sort(recent).slice(0, 40));
+  return feed(tab === 'sujets' ? s.filter((d) => !d.bac) : s.slice().sort(recent).slice(0, 40));
 };
 function bankPage(n) {
   const B = lvlDocs(n).filter((d) => d.bac);

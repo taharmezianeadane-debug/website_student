@@ -4,6 +4,7 @@
   "private": true,
   "description": "Partage de sujets avec les élèves (Vercel + Vercel Blob)",
   "dependencies": {
-    "@vercel/blob": "^1.0.0"
+    "@vercel/blob": "^1.0.0",
+    "nodemailer": "^11.1.0"
   }
 }

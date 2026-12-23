@@ -58,3 +58,25 @@ function infer(d) {
 }
 const allDocs = () => [...data.docs, ...data.drive, ...data.cfg.items].map(infer).sort(recent);
 const isHidden = (d) => d.hidden || data.cfg.hidden.includes(d.id);
+
+/* Fenêtres de dialogue (remplacent confirm/alert) */
+function modal(o) {
+  return new Promise((done) => {
+    const w = document.createElement('div');
+    w.className = 'mdl';
+    w.innerHTML = `<div class="mbox ${o.danger ? 'danger' : ''}" role="alertdialog" aria-modal="true"><div class="mico">${o.icon || (o.cancel ? '❓' : 'ℹ️')}</div>${o.title ? `<h3></h3>` : ''}<p></p><div class="mbtn">${o.cancel ? '<button class="mc"></button>' : ''}<button class="pri mo"></button></div></div>`;
+    if (o.title) w.querySelector('h3').textContent = o.title;
+    w.querySelector('p').textContent = o.text || '';
+    w.querySelector('.mo').textContent = o.ok || 'OK';
+    if (o.cancel) w.querySelector('.mc').textContent = o.cancel;
+    const close = (v) => { document.removeEventListener('keydown', key); w.classList.remove('on'); setTimeout(() => w.remove(), 200); done(v); };
+    const key = (e) => { if (e.key === 'Escape') close(false); };
+    w.addEventListener('click', (e) => { if (e.target === w) close(false); });
+    w.querySelector('.mo').onclick = () => close(true);
+    if (o.cancel) w.querySelector('.mc').onclick = () => close(false);
+    document.addEventListener('keydown', key);
+    document.body.appendChild(w);
+    requestAnimationFrame(() => { w.classList.add('on'); w.querySelector('.mo').focus(); });
+  });
+}
+const ask = (text, ok, cancel) => modal({ text, ok: ok || 'Supprimer', cancel: cancel || 'Annuler', danger: true, icon: '🗑️' });

@@ -24,12 +24,27 @@ views.accueil = (id) => {
   return _accueil(id).replace('<h2>Actions rapides</h2>', extra + '<h2>Actions rapides</h2>');
 };
 
+const LCATS = [['cours', '📄 Cours PDF'], ['resume', '📝 Résumés'], ['exos', '✏️ Exercices'], ['corriges', '✅ Séries corrigées'], ['examens', '🎓 Anciens sujets d’examens'], ['videos', '▶️ Vidéos explicatives']];
 const formationForm = (f) => {
   f = f || {};
   const gal = (f.gallery && f.gallery.length ? f.gallery : f.image ? [f.image] : []);
+  const lk = (c) => esc((f.links || []).filter((l) => (l.cat || 'cours') === c).map((l) => l.title + ' | ' + l.url).join('\n'));
   return `<form class="card" id="fform" data-action="formation-save"><input type="hidden" name="id" value="${esc(f.id || '')}"><input type="hidden" name="gallery" value="${esc(gal.join('\n'))}">
+<h3>1. Présentation</h3>
 <label>Titre<input name="title" required maxlength="150" value="${esc(f.title || '')}" placeholder="Ex : Analyse 1 — remise à niveau"></label>
-<label>Description (visible sur la page et dans l’aperçu du partage)<textarea name="desc" rows="5" maxlength="3000">${esc(f.desc || '')}</textarea></label>
+<label>Description<textarea name="desc" rows="4" maxlength="3000">${esc(f.desc || '')}</textarea></label>
+<label>Niveau demandé<input name="level" maxlength="80" value="${esc(f.level || '')}" placeholder="Ex : L1 informatique"></label>
+<label>Matière<input name="subject" maxlength="80" value="${esc(f.subject || '')}" placeholder="Ex : Analyse mathématique"></label>
+<label>Enseignant<input name="teacher" maxlength="80" value="${esc(f.teacher || (data.cfg.contact || {}).name || '')}"></label>
+<label>Formation diplômante ?<select name="degree">${sel([['', 'Non précisé'], ['oui', 'Oui, diplômante'], ['non', 'Non diplômante']], f.degree || '')}</select></label>
+<h3>2. Contenu pédagogique</h3>
+<label>Objectifs pédagogiques (une ligne par objectif)<textarea name="objectives" rows="4" maxlength="2400">${esc((f.objectives || []).join('\n'))}</textarea></label>
+<label>Programme détaillé par chapitres (une ligne = <code>Chapitre | détail</code>)<textarea name="program" rows="6" placeholder="Chapitre 1 : Limites | définitions, calculs, théorèmes">${esc((f.program || []).join('\n'))}</textarea></label>
+<h3>3. Ressources (une ligne = <code>titre | https://lien</code>)</h3>
+${LCATS.map(([c, l]) => `<label>${l}<textarea name="lk_${c}" rows="3" placeholder="Titre | https://drive.google.com/…">${lk(c)}</textarea></label>`).join('')}
+<h3>4. Nouveautés et annonces de l’enseignant</h3>
+<label>Une ligne par nouveauté<textarea name="news" rows="3" maxlength="3000">${esc((f.news || []).join('\n'))}</textarea></label>
+<h3>5. Prix, dates et photos</h3>
 <label>Tarif (visible en grand sur la page)<input name="price" maxlength="40" value="${esc(f.price || '')}" placeholder="Ex : 3000 DA / mois"></label>
 <label>Date et heure de début<input name="date" type="datetime-local" value="${localInput(f.date)}"></label>
 <label>Durée<input name="duration" maxlength="80" value="${esc(f.duration || '')}" placeholder="Ex : 20 heures sur 4 semaines"></label>
@@ -37,7 +52,6 @@ const formationForm = (f) => {
 <label>Couleur de la page<input name="color" type="color" value="${esc(f.color || '#0645d8')}"></label>
 <label>Photos (jusqu’à 8, la première sert de couverture)<input name="photo" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
 ${gal.length ? `<div class="gal">${gal.map((u) => `<img src="${esc(u)}" alt="" style="width:90px;height:68px;object-fit:cover;border-radius:8px">`).join('')}</div><label class="chk"><input type="checkbox" name="nophotos"> Retirer les photos actuelles</label>` : ''}
-<label>Cours et liens à partager (une ligne = <code>titre | https://lien</code>)<textarea name="links" rows="4" placeholder="Cours 1 (PDF) | https://drive.google.com/…">${esc((f.links || []).map((l) => l.title + ' | ' + l.url).join('\n'))}</textarea></label>
 <button class="pri">${f.id ? 'Enregistrer' : 'Ajouter la formation'}</button>${f.id ? `<button type="button" data-copy="${esc(location.origin + '/f/' + f.id)}">Copier le lien à partager</button>` : ''}</form>`;
 };
 views.formations = (id) => {
@@ -49,9 +63,15 @@ views.formations = (id) => {
 const TPL = { soutien: ['Inscription aux cours de soutien', 'Choisissez votre niveau et laissez vos coordonnées.'], univ: ['Inscription à la formation universitaire', 'Choisissez la formation qui vous intéresse.'], libre: ['Inscription', ''] };
 const ST = { nouveau: 'Nouveau', accepte: 'Accepté', refuse: 'Refusé' };
 let rf = { q: '', s: '', f: '' };
+const effLimit = (r) => r.limit || ((IF().find((f) => f.id === (r.form || 'main')) || {}).sessionLimit) || 0;
+const sessBlock = (r) => {
+  const n = r.sessions || 0, lim = effLimit(r), pct = lim ? Math.min(100, Math.round(n * 100 / lim)) : 0, cls = lim && n >= lim ? 'full' : pct >= 75 ? 'warn' : '';
+  return `<div class="sess ${cls}"><div class="shead"><b>Séances</b>${lim && n >= lim ? '<span class="pill st-full">Limite atteinte</span>' : ''}</div><div class="sctl"><button class="sbtn minus" data-sess="-1" data-rid="${esc(r.id)}" aria-label="Retirer une séance">−</button><div class="sval"><b>${n}</b><span>/ ${lim || '∞'}</span></div><button class="sbtn plus" data-sess="1" data-rid="${esc(r.id)}" aria-label="Ajouter une séance">+</button></div><div class="sbar"><i style="width:${pct}%"></i></div><label class="slim">Limite pour cet élève <input type="number" min="0" max="500" value="${r.limit || ''}" placeholder="${(IF().find((f) => f.id === (r.form || 'main')) || {}).sessionLimit || 0}" data-lim="${esc(r.id)}"></label>${lim && n >= lim && r.email ? `<a class="btn" href="${esc(mailLink(r, n, lim))}">Prévenir par e-mail</a>` : ''}</div>`;
+};
+const mailLink = (r, n, lim) => 'mailto:' + r.email + '?subject=' + encodeURIComponent('Tahar Learning — séances terminées') + '&body=' + encodeURIComponent(`Bonjour ${r.name},\n\nVous avez utilisé ${n} séance(s) sur ${lim} pour « ${r.targetLabel} ». Contactez-moi pour renouveler vos séances.\n\nمرحبًا ${r.name}، لقد استعملت ${n} حصة من أصل ${lim}. تواصل معي لتجديد الحصص.`);
 const regList = () => {
   const L = (regs || []).filter((r) => (!rf.s || r.status === rf.s) && (!rf.f || (r.form || 'main') === rf.f) && (!rf.q || (r.name + r.phone + r.targetLabel).toLowerCase().includes(rf.q.toLowerCase())));
-  return `<p><small>${L.length} demande(s)</small></p>` + (L.map((r) => `<article class="card"><b dir="auto">${esc(r.name)}</b> <span class="pill">${ST[r.status]}</span><br><small>${day(r.created)} · ${esc(r.targetLabel)}${r.formTitle ? ' · ' + esc(r.formTitle) : ''}</small><br><a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>${r.email ? ' · ' + esc(r.email) : ''}${r.parent ? '<br>Parent : ' + esc(r.parent) : ''}${r.message ? `<br><i dir="auto">${esc(r.message)}</i>` : ''}<p class="row"><button data-rs="accepte" data-rid="${esc(r.id)}">Accepter</button><button data-rs="refuse" data-rid="${esc(r.id)}">Refuser</button><button data-rs="nouveau" data-rid="${esc(r.id)}">Nouveau</button><button data-rdel="${esc(r.id)}">Supprimer</button></p></article>`).join('') || '<p>Aucune demande.</p>');
+  return `<p><small>${L.length} demande(s)</small></p>` + (L.map((r) => `<article class="card"><b dir="auto">${esc(r.name)}</b> <span class="pill">${ST[r.status]}</span><br><small>${day(r.created)} · ${esc(r.targetLabel)}${r.formTitle ? ' · ' + esc(r.formTitle) : ''}</small><br><a href="tel:${esc(r.phone)}" dir="ltr">${esc(r.phone)}</a>${r.email ? ' · ' + esc(r.email) : ''}${r.parent ? '<br>Parent : ' + esc(r.parent) : ''}${r.message ? `<br><i dir="auto">${esc(r.message)}</i>` : ''}${r.kind === 'soutien' ? sessBlock(r) : ''}<p class="row"><button data-rs="accepte" data-rid="${esc(r.id)}">Accepter</button><button data-rs="refuse" data-rid="${esc(r.id)}">Refuser</button><button data-rs="nouveau" data-rid="${esc(r.id)}">Nouveau</button><button data-rdel="${esc(r.id)}">Supprimer</button></p></article>`).join('') || '<p>Aucune demande.</p>');
 };
 views.inscriptions = (id) => {
   let c;
@@ -62,6 +82,7 @@ views.inscriptions = (id) => {
 <details><summary>Modifier</summary><form data-action="insc-settings"><input type="hidden" name="id" value="${esc(I.id)}"><label>Type<select name="template" data-tpl>${sel([['soutien', 'Cours de soutien (par niveau)'], ['univ', 'Formation universitaire (par formation)'], ['libre', 'Libre (par formation ou « autre »)']], I.template)}</select></label>
 <label>Titre du formulaire<input name="title" maxlength="120" value="${esc(I.title || '')}"></label><label>Texte d’introduction<textarea name="intro" rows="3" maxlength="600">${esc(I.intro || '')}</textarea></label>
 <label>Date limite (facultatif)<input name="deadline" type="date" value="${esc(I.deadline || '')}"></label>
+<label>Nombre de séances par élève (cours de soutien, 0 = pas de limite)<input name="sessionLimit" type="number" min="0" max="200" value="${I.sessionLimit || 0}"></label>
 <label class="chk"><input type="checkbox" name="f_email" ${F.email ? 'checked' : ''}> Demander l’e-mail</label><label class="chk"><input type="checkbox" name="f_parent" ${F.parent ? 'checked' : ''}> Demander le nom du parent</label><label class="chk"><input type="checkbox" name="f_message" ${F.message ? 'checked' : ''}> Zone de message</label>
 <button class="pri">Enregistrer</button></form></details></article>`; }).join('') +
       `<form class="card" data-action="insc-add"><h3>+ Nouvelle inscription</h3><label>Type<select name="template">${sel([['soutien', 'Cours de soutien (par niveau)'], ['univ', 'Formation universitaire'], ['libre', 'Libre']], 'soutien')}</select></label><label>Titre<input name="title" maxlength="120" placeholder="Ex : Inscription Analyse 1"></label><button class="pri">Créer (fermée par défaut)</button></form><p><small>Les demandes sont chiffrées et visibles uniquement ici. Chaque inscription a son propre lien à partager.</small></p>`;
@@ -82,11 +103,11 @@ async function regAct(body) {
   if (r) { await loadRegs(); await loadData(refresh); }
 }
 const csvCell = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-$('app').addEventListener('click', (e) => {
+$('app').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.rs) { e.stopImmediatePropagation(); regAct({ action: 'status', id: b.dataset.rid, status: b.dataset.rs }); }
-  else if (b.dataset.rdel) { e.stopImmediatePropagation(); if (confirm('Supprimer cette demande ?')) regAct({ action: 'delete', id: b.dataset.rdel }); }
+  else if (b.dataset.rdel) { e.stopImmediatePropagation(); if (await ask('Supprimer cette demande ?')) regAct({ action: 'delete', id: b.dataset.rdel }); }
   else if (b.id === 'csv') {
     const rows = [['Date', 'Nom', 'Téléphone', 'E-mail', 'Parent', 'Choix', 'Formulaire', 'Message', 'Statut'], ...regs.map((r) => [r.created, r.name, r.phone, r.email, r.parent, r.targetLabel, r.formTitle, r.message, ST[r.status]])];
     const u = URL.createObjectURL(new Blob(['\ufeff' + rows.map((x) => x.map(csvCell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -117,6 +138,8 @@ $('app').addEventListener('submit', async (e) => {
   e.preventDefault(); e.stopImmediatePropagation();
   const v = Object.fromEntries(new FormData(f)), btn = f.querySelector('button.pri');
   delete v.photo;
+  v.links = [];
+  for (const [c] of LCATS) { String(v['lk_' + c] || '').split('\n').forEach((ln) => { const m = ln.split('|'), url = (m.pop() || '').trim(); if (url) v.links.push({ cat: c, title: m.join('|').trim(), url }); }); delete v['lk_' + c]; }
   btn.disabled = true;
   try {
     let gal = v.nophotos ? [] : String(v.gallery || '').split('\n').filter(Boolean);
@@ -225,3 +248,19 @@ document.addEventListener('click', async (e) => {
   if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); toast('Lien copié.'); } catch (x) { prompt('Copiez ce lien :', b.dataset.copy); }
 });
+
+/* Compteur de séances (+ / −) */
+async function sessAct(body) {
+  const r = await send('/api/inscriptions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r || !r.ok) return;
+  const rec = (regs || []).find((x) => x.id === body.id);
+  if (rec) { rec.sessions = r.sessions; if (body.action === 'limit') rec.limit = body.limit; rec.notified = r.notified; }
+  const box = $('rlist'); if (box) box.innerHTML = regList();
+  if (r.reached && r.mail !== undefined && r.mail !== null) {
+    const m = r.mail, who = rec ? rec.name : '';
+    const txt = m === 'sent' ? `${who} a atteint sa limite (${r.sessions}/${r.limit}). Un e-mail d’information vient de lui être envoyé.` : m === 'noemail' ? `${who} a atteint sa limite (${r.sessions}/${r.limit}), mais il n’a pas donné d’adresse e-mail.` : m === 'nokey' ? `${who} a atteint sa limite (${r.sessions}/${r.limit}). L’envoi automatique n’est pas configuré : utilisez le bouton « Prévenir par e-mail ».` : `${who} a atteint sa limite, mais l’e-mail n’a pas pu être envoyé.`;
+    modal({ icon: m === 'sent' ? '📧' : '⚠️', title: 'Limite de séances atteinte', text: txt, ok: 'OK' });
+  } else if (r.reached) toast('Limite atteinte.');
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-sess]'); if (b) sessAct({ action: 'sessions', id: b.dataset.rid, delta: Number(b.dataset.sess) }); });
+document.addEventListener('change', (e) => { const i = e.target.closest('[data-lim]'); if (i) sessAct({ action: 'limit', id: i.dataset.lim, limit: Number(i.value) || 0 }); });

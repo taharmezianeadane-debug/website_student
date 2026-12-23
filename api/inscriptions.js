@@ -36,6 +36,19 @@ async function recount(rs) {
   c.counts = counts;
   await cfg.write(c);
 }
+// Envoi d'e-mail (Gmail) : actif seulement si GMAIL_USER et GMAIL_APP_PASSWORD sont définis dans Vercel.
+async function sendMail(to, subject, text) {
+  if (!to) return 'noemail';
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) return 'nokey';
+  try {
+    const nm = require('nodemailer');
+    const tr = nm.createTransport({ service: 'gmail', auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD } });
+    await tr.sendMail({ from: '"Tahar Learning" <' + process.env.GMAIL_USER + '>', to, subject, text });
+    return 'sent';
+  } catch (e) { return 'error'; }
+}
+const mailText = (r, n, lim) => `Bonjour ${r.name},\n\nVous avez utilisé ${n} séance(s) sur ${lim} prévues pour « ${r.targetLabel} ». Votre limite est atteinte : contactez votre enseignant pour renouveler vos séances.\n\n—\nمرحبًا ${r.name}،\n\nلقد استعملت ${n} حصة من أصل ${lim} حصة مبرمجة في «${r.targetLabel}». لقد بلغت الحد المسموح، تواصل مع أستاذك لتجديد الحصص.\n\nTahar Learning`;
+
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const strip = ({ _path, _url, ...r }) => r;
 
@@ -54,6 +67,17 @@ module.exports = async (req, res) => {
       if (!isAdmin(req)) return res.status(401).json({ error: 'Non autorisé.' });
       const rs = await all(), r = rs.find((x) => x.id === d.id);
       if (!r) return res.status(404).json({ error: 'Introuvable.' });
+      if (d.action === 'sessions' || d.action === 'limit') {
+        const c0 = await cfg.read(), F0 = (c0.inscs || []).find((x) => x.id === (r.form || 'main')) || {};
+        if (d.action === 'limit') r.limit = Math.max(0, Math.min(500, parseInt(d.limit, 10) || 0));
+        else r.sessions = Math.max(0, Math.min(500, (r.sessions || 0) + (d.delta > 0 ? 1 : -1)));
+        const lim = r.limit || F0.sessionLimit || 0, reached = lim > 0 && (r.sessions || 0) >= lim;
+        let mail = null;
+        if (reached && !r.notified) { mail = await sendMail(r.email, 'Tahar Learning — séances terminées / انتهاء الحصص', mailText(r, r.sessions, lim)); r.notified = mail === 'sent'; }
+        if (!reached) r.notified = false;
+        await put(r._path, enc(strip(r)), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' });
+        return res.status(200).json({ ok: true, sessions: r.sessions || 0, limit: lim, reached, mail, notified: !!r.notified });
+      }
       if (d.action === 'delete') { await del(r._url); rs.splice(rs.indexOf(r), 1); }
       else if (d.action === 'status' && ['nouveau', 'accepte', 'refuse'].includes(d.status)) {
         r.status = d.status;
