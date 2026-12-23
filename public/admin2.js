@@ -181,3 +181,28 @@ views.parametres = () => {
   const c = data.cfg.contact || {};
   return `<h1>Paramètres</h1><form class="card" data-action="contact-save"><h3>Mes contacts (pied de page du site)</h3><label>Nom<input name="name" maxlength="80" value="${esc(c.name || '')}"></label><label>E-mail (Gmail)<input name="email" type="email" maxlength="120" value="${esc(c.email || '')}" placeholder="exemple@gmail.com"></label><label>Instagram (identifiant)<input name="instagram" maxlength="80" value="${esc(c.instagram || '')}"></label><label>Facebook (nom ou lien de la page)<input name="facebook" maxlength="200" value="${esc(c.facebook || '')}"></label><button class="pri">Enregistrer</button></form>` + body(views.reglages);
 };
+
+/* Actions groupées + sauvegarde */
+const _docs2 = views.documents;
+views.documents = (id) => _docs2(id).replace('<div id="docs">', `<details class="card bulk"><summary>Actions groupées (sélection multiple)</summary><p><button id="b-all">Tout sélectionner</button> <button id="b-none">Aucun</button></p><div class="row"><select id="b-niv"><option value="">Niveau : inchangé</option>${data.cfg.niveaux.map((l) => `<option>${esc(l.name)}</option>`).join('')}</select><input id="b-chap" placeholder="Chapitre : inchangé"><select id="b-step"><option value="">Étape : inchangée</option>${Object.entries(LBL).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div><p class="row"><button class="pri" id="b-apply">Appliquer</button><button id="b-hide">Masquer</button><button id="b-show">Afficher</button></p></details><div id="docs">`);
+const picked = () => [...document.querySelectorAll('[data-sel]:checked')].map((x) => x.dataset.sel);
+$('app').addEventListener('click', async (e) => {
+  const id = e.target.id;
+  if (!/^b-(all|none|apply|hide|show)$/.test(id)) return;
+  if (id === 'b-all' || id === 'b-none') { document.querySelectorAll('[data-sel]').forEach((x) => { x.checked = id === 'b-all'; }); return; }
+  const ids = picked();
+  if (!ids.length) return toast('Cochez d’abord des contenus.', null, true);
+  const body = { action: 'meta-bulk', ids };
+  if (id === 'b-apply') { body.niveau = $('b-niv').value; body.chapter = $('b-chap').value; body.step = $('b-step').value; }
+  else body.hide = id === 'b-hide' ? 'hide' : 'show';
+  await config(body);
+  toast(ids.length + ' contenu(s) mis à jour.');
+});
+const _par2 = views.parametres;
+views.parametres = (id) => _par2(id) + '<h2>Sauvegarde</h2><p><small>Télécharge tous vos réglages (niveaux, annonces, formations, styles).</small></p><p><button id="backup">Télécharger la sauvegarde</button></p>';
+$('app').addEventListener('click', (e) => {
+  if (e.target.id !== 'backup') return;
+  const u = URL.createObjectURL(new Blob([JSON.stringify(data.cfg, null, 2)], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: u, download: 'sauvegarde-tahar-learning-' + new Date().toISOString().slice(0, 10) + '.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(u), 5000);
+});

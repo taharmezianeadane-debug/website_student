@@ -27,17 +27,20 @@ const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage
 const ADM = /^\/admin/.test(location.pathname);
 async function loadData(render) {
   const q = ADM ? '?fresh=1' : '', cc = !ADM && LS('tl_cfg'), cd = LS('tl_drive');
+  const dp = json('/api/drive' + q).catch(() => null); // lancé tout de suite, en parallèle
   if (cc && !data.loaded) { data.cfg = { ...data.cfg, ...cc }; data.drive = cd || []; data.loaded = true; render(); } // affichage immédiat
-  const [c, u, s] = await Promise.allSettled([json('/api/config' + q), json('/api/sujets' + q), cd ? Promise.resolve(cd) : json('/drive.json')]);
+  const [c, u] = await Promise.allSettled([json('/api/config' + q), json('/api/sujets' + q)]);
   if (c.value) { data.cfg = { ...data.cfg, ...c.value }; data.error = ''; LS('tl_cfg', c.value); }
   else if (!cc) { data.error = c.reason.message; data.cfg.niveaux = [{ id: 'term', name: 'Terminale', drive: [] }]; }
   data.docs = u.value || data.docs || [];
-  data.drive = s.value || data.drive || [];
+  data.drive = cd || data.drive || [];
   data.loaded = true;
-  data.syncing = !!data.cfg.script && !cd;
+  data.syncing = !cd;
   render();
-  if (!data.cfg.script) return;
-  try { data.drive = await json(data.cfg.script); data.syncAt = Date.now(); LS('tl_drive', data.drive); data.error = ''; } catch (e) { if (!cd) data.error = 'Synchronisation Drive indisponible.'; }
+  let dv = await dp;
+  if (!Array.isArray(dv) && data.cfg.script) dv = await json(data.cfg.script).catch(() => null);
+  if (Array.isArray(dv)) { data.drive = dv; data.syncAt = Date.now(); LS('tl_drive', dv); }
+  else if (!cd) { data.drive = await json('/drive.json').catch(() => []); }
   data.syncing = false;
   render();
 }

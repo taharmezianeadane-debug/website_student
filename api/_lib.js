@@ -3,12 +3,16 @@ const { list, put } = require('@vercel/blob');
 
 const INDEX = 'index.json';
 
+let indexUrl = '';
 async function readIndex() {
-  const { blobs } = await list({ prefix: INDEX });
-  const b = blobs.find((x) => x.pathname === INDEX);
-  if (!b) return [];
-  const r = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('Lecture de la liste impossible.');
+  if (!indexUrl) {
+    const { blobs } = await list({ prefix: INDEX });
+    const b = blobs.find((x) => x.pathname === INDEX);
+    if (!b) return [];
+    indexUrl = b.url;
+  }
+  const r = await fetch(indexUrl + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) { indexUrl = ''; throw new Error('Lecture de la liste impossible.'); }
   const data = await r.json();
   return Array.isArray(data) ? data : [];
 }

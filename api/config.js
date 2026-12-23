@@ -30,12 +30,16 @@ const DEFAUT = {
   script: '',
 };
 
+let cfgUrl = '';
 async function read() {
-  const { blobs } = await list({ prefix: FILE });
-  const b = blobs.find((x) => x.pathname === FILE);
-  if (!b) return structuredClone(DEFAUT);
-  const r = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error('Lecture impossible.');
+  if (!cfgUrl) {
+    const { blobs } = await list({ prefix: FILE });
+    const b = blobs.find((x) => x.pathname === FILE);
+    if (!b) return structuredClone(DEFAUT);
+    cfgUrl = b.url;
+  }
+  const r = await fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible.'); }
   const c = { ...structuredClone(DEFAUT), ...(await r.json()) };
   c.niveaux = c.niveaux.map((n) => (typeof n === 'string' ? { id: n, name: n, drive: [] } : n));
   return c;
@@ -95,6 +99,16 @@ function apply(c, d) {
     const k = clean(d.id, 120);
     if (!k) return 'Document introuvable.';
     c.meta[k] = { ...(c.meta[k] || {}), title: clean(d.title, 150), niveau: clean(d.niveau, 40), chapter: clean(d.chapter, 80), ...tags(d) };
+  } else if (d.action === 'meta-bulk') {
+    const ids = (Array.isArray(d.ids) ? d.ids : []).map((x) => clean(x, 120)).filter(Boolean).slice(0, 300);
+    if (!ids.length) return 'Aucun élément sélectionné.';
+    const set = {};
+    if (d.niveau) set.niveau = clean(d.niveau, 40);
+    if (d.chapter) set.chapter = clean(d.chapter, 80);
+    if (STEPS.includes(d.step)) set.step = d.step;
+    ids.forEach((k) => { c.meta[k] = { ...(c.meta[k] || {}), ...set }; });
+    if (d.hide === 'hide') c.hidden = [...new Set([...c.hidden, ...ids])];
+    if (d.hide === 'show') c.hidden = c.hidden.filter((x) => !ids.includes(x));
   } else if (d.action === 'insc-toggle') {
     c.insc.open = !c.insc.open;
   } else if (d.action === 'insc-settings') {

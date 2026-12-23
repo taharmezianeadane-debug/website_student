@@ -181,3 +181,5 @@ html{-webkit-text-size-adjust:100%}
   .nav a{padding:12px 14px;font-size:1.02rem}
 }
 @media (prefers-reduced-motion:reduce){.nav a{animation:none}}
+.selbox{display:flex;gap:6px;align-items:center;font-size:.85rem;color:#5b6474}.selbox input{width:20px;height:20px;min-height:0}
+.bulk summary{font-weight:700;cursor:pointer}
