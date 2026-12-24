@@ -4,6 +4,10 @@
   "private": true,
   "description": "Partage de sujets avec les élèves (Vercel + Vercel Blob)",
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@vercel/blob": "^1.0.0",
     "nodemailer": "^11.1.0"
   }
