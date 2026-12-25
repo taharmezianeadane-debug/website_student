@@ -154,6 +154,12 @@ function apply(c, d) {
     c.formations.forEach((f) => { if (f.level === old) f.level = name; });
     const cs = {}; Object.keys(c.chapStyle || {}).forEach((k) => { cs[k.startsWith(old + '||') ? name + k.slice(old.length) : k] = c.chapStyle[k]; }); c.chapStyle = cs;
     if (c.counts && old in c.counts) { c.counts[name] = (c.counts[name] || 0) + c.counts[old]; delete c.counts[old]; }
+  } else if (d.action === 'level-style') {
+    const n = c.niveaux.find((x) => x.id === d.id);
+    if (!n) return 'Niveau introuvable.';
+    const col = /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', img = /^https:\/\//.test(d.image || '') ? clean(d.image, 400) : '';
+    const anim = ['float', 'drift', 'pulse', 'shine', 'wave', 'none'].includes(d.anim) ? d.anim : 'float';
+    if (d.reset) delete n.style; else n.style = { color: col, image: img, anim };
   } else if (d.action === 'level-opts') {
     const n = c.niveaux.find((x) => x.id === d.id);
     if (!n) return 'Niveau introuvable.';

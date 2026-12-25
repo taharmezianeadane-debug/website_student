@@ -319,3 +319,15 @@ button:not(:disabled):active,.btn:active{transform:translateY(0) scale(.98);box-
 .fplaces small{display:block;margin-top:3px}.fbar{height:6px;background:#e9eefb;border-radius:9px;overflow:hidden}.fbar i{display:block;height:100%;background:linear-gradient(90deg,#12a150,var(--c));border-radius:9px}
 .fcard .fact{margin:auto 0 0;padding-top:4px}.fcard .fact .btn{display:block;text-align:center}
 .badges .pill{display:inline-flex;align-items:center;gap:4px}.badges .pill .ic{width:14px;height:14px;margin:0}
+
+/* Apparence personnalisée des modules : image de fond + animations au choix */
+.strip.hasimg,.banner.hasimg{background-color:var(--c);background-image:linear-gradient(135deg,#0003,#0008),var(--img);background-size:cover;background-position:center}
+.hasimg::before{opacity:.15!important}
+.an-none .deco,.an-drift .deco,.an-wave .deco{display:none}
+.an-none .strip::before,.an-none.banner::before{animation:none}
+.an-drift .strip::before,.an-drift.banner::before{animation-duration:8s;opacity:.55}
+.an-pulse .strip,.an-pulse.banner{animation:lglow 2.6s ease-in-out infinite}
+@keyframes lglow{50%{box-shadow:inset 0 0 60px #ffffff59}}
+.an-shine .strip::after,.an-shine.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff55 50%,transparent 60%);transform:translateX(-120%);animation:lshine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes lshine{60%,100%{transform:translateX(120%)}}
+.an-wave .strip:not(.hasimg),.an-wave.banner:not(.hasimg){background-image:linear-gradient(120deg,var(--c),#061150,var(--c));background-size:300% 300%;animation:flow 6s ease-in-out infinite}

@@ -37,7 +37,9 @@ const PAT = {
 };
 const DECO = '<i class="deco" style="inset-inline-start:8%;top:14%">π</i><i class="deco" style="inset-inline-start:42%;top:50%;animation-delay:-2s">∑</i><i class="deco" style="inset-inline-end:10%;top:8%;animation-delay:-4s">∫</i><i class="deco" style="inset-inline-end:30%;top:55%;animation-delay:-6s">√</i>';
 const kindOf = (s) => /analys|exponen|fonction|limite|d[ée]riv|int[ée]gr|تحليل|دال|دوال|أس|نهايات/i.test(s) ? 'analyse' : /alg|suite|complex|nombre|متتال|جبر|معقد/i.test(s) ? 'algebre' : /g[ée]om|vecteur|espace|هندس/i.test(s) ? 'geo' : /prob|stat|احتمال|إحصاء/i.test(s) ? 'proba' : 'grid';
-const banner = (title, sub, kind, c, logo, extra = '') => `<section class="banner" style="--c:${c};--pat:${PAT[kind]}">${DECO}${logo ? '<img class="blogo" src="/logo-300.png" alt="" width="150" height="122">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
+const lst = (name, i) => { const s = ((data.cfg.niveaux.find((x) => x.name === name) || {}).style) || {}; return { c: s.color || color(i), img: s.image || '', an: s.anim || 'float' }; };
+const cssUrl = (u) => 'url("' + String(u).replace(/["()\\\s]/g, encodeURIComponent) + '")';
+const banner = (title, sub, kind, c, logo, extra = '', st = {}) => `<section class="banner an-${st.an || 'float'}${st.img ? ' hasimg' : ''}" style="--c:${c};--pat:${PAT[kind]}${st.img ? ';--img:' + cssUrl(st.img) : ''}">${DECO}${logo ? '<img class="blogo" src="/logo-300.png" alt="" width="150" height="122">' : ''}<h1 dir="auto">${esc(title)}</h1><p>${sub}</p>${extra}</section>`;
 const fresh = (d) => Date.now() - Date.parse(d) < 3 * 864e5;
 const badge = (d) => (fresh(d.date) ? `<span class="badge">${t('fresh')}</span>` : '');
 const docs = () => allDocs().filter((d) => !isHidden(d) && d.url);
@@ -96,13 +98,14 @@ function levelPage(n, tab, c) {
   else body = `<div class="row"><input id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(q)}"></div><div id="list">${textList(n, tab)}</div>`;
   const stats = `<div class="stats"><span>${L.length} ${t('nDocs')}</span><span>${chapOf(n).filter(([x]) => x).length} ${t('nChap')}</span></div>`;
   const i = Math.max(0, data.cfg.niveaux.findIndex((l) => l.name === n));
-  return banner(n, t('tagline'), 'grid', color(i), false, stats) + waBtn() + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
+  return banner(n, t('tagline'), 'grid', lst(n, i).c, false, stats, lst(n, i)) + waBtn() + meetHtml(n).replace(/^/, '<div id="meets">') + '</div>' + `<div class="tabs">${tabs.map(([k, l]) => `<a href="#/n/${enc(n)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${t(l)}</a>`).join('')}</div>${body}`;
 }
 const iconOf = (s) => (/info|asd|algo|prog/i.test(s) ? '💻' : /analys|math/i.test(s) ? '∫' : /terminal|bac|3as/i.test(s) ? '🎓' : /1as|2as/i.test(s) ? '📐' : '📚');
 function levelCard(l, i, D) {
   const L = D.filter((d) => d.niveau === l.name), nw = L.filter((d) => Date.now() - Date.parse(d.date) < 7 * 864e5).length, pct = L.length ? Math.round((nw / L.length) * 100) : 0;
   const ch = new Set(L.map((d) => d.chapter).filter(Boolean)).size;
-  return `<a class="lvl" style="--c:${color(i)};--pat:${PAT[kindOf(l.name)]}" href="#/n/${enc(l.name)}"><div class="strip tall">${DECO}</div><span class="lico">${iconOf(l.name)}</span><h3 dir="auto">${esc(l.name)}</h3><div class="mini"><span>📄 ${L.length} ${t('nDocs')}</span><span>📘 ${ch} ${t('nChap')}</span></div><div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% ${t('newPct')}</small><span class="go">${t('enter')} ${lang === 'ar' ? '←' : '→'}</span></a>`;
+  const ls = lst(l.name, i);
+  return `<a class="lvl an-${ls.an}" style="--c:${ls.c};--pat:${PAT[kindOf(l.name)]}" href="#/n/${enc(l.name)}"><div class="strip tall${ls.img ? ' hasimg' : ''}" ${ls.img ? `style="--img:${cssUrl(ls.img)}"` : ''}>${DECO}</div><span class="lico">${iconOf(l.name)}</span><h3 dir="auto">${esc(l.name)}</h3><div class="mini"><span>📄 ${L.length} ${t('nDocs')}</span><span>📘 ${ch} ${t('nChap')}</span></div><div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% ${t('newPct')}</small><span class="go">${t('enter')} ${lang === 'ar' ? '←' : '→'}</span></a>`;
 }
 function homePage() {
   const D = docs();
@@ -113,7 +116,7 @@ function render() {
   applyLang();
   const [k, n, tab = 'tout', c] = route();
   $('lang').textContent = t('lang'); $('menu').setAttribute('aria-label', t('menu'));
-  $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>🏠 ${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${color(i)}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${iconOf(l.name)} ${esc(l.name)}</a>`).join('') + (data.cfg.niveaux.some((l) => hasBac(l.name)) ? `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>🏆 ${t('bac')}</a>` : '') + navExtra(k);
+  $('nav').innerHTML = `<a href="#/" ${!k ? 'aria-current="page"' : ''}>🏠 ${t('home')}</a>` + data.cfg.niveaux.map((l, i) => `<a style="--c:${lst(l.name, i).c}" href="#/n/${enc(l.name)}" ${l.name === n ? 'aria-current="page"' : ''}>${iconOf(l.name)} ${esc(l.name)}</a>`).join('') + (data.cfg.niveaux.some((l) => hasBac(l.name)) ? `<a href="#/bac" ${k === 'bac' ? 'aria-current="page"' : ''}>🏆 ${t('bac')}</a>` : '') + navExtra(k);
   const state = (data.error ? `<div class="alert">${t('err')}</div>` : '') + (data.syncing ? `<p><small>${t('sync')}</small></p>` : '');
   const main = k === 'formations' ? formationsPage() : k === 'formation' ? formationPage(n) : k === 'inscription' ? signupPage(n, tab) : k === 'n' ? levelPage(n, tab, c) : k === 'bac' ? banner(t('bac'), t('bacSub'), 'algebre', '#8b3fc4') + bankPage('') : homePage();
   $('app').innerHTML = state + main + `<p><button data-page>${t('sharePage')}</button></p>`;

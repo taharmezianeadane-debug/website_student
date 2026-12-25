@@ -123,7 +123,18 @@ const shrink = (file) => new Promise((ok, ko) => {
 });
 $('app').addEventListener('submit', async (e) => {
   const f = e.target;
-  if (!/^(formation-save|chapter-style)$/.test(f.dataset.action || '')) return;
+  if (!/^(formation-save|chapter-style|level-style)$/.test(f.dataset.action || '')) return;
+  if (f.dataset.action === 'level-style') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const v = Object.fromEntries(new FormData(f)); delete v.photo; const btn = f.querySelector('button.pri'); btn.disabled = true;
+    try {
+      const file = f.photo.files[0];
+      if (file) { const up = await send('/api/admin?kind=image&filename=niveau.jpg', { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: await shrink(file) }); if (!up) { btn.disabled = false; return; } v.image = up.url; }
+      else if (v.noimg) v.image = '';
+      await config({ action: 'level-style', ...v }); toast(v.reset ? 'Apparence réinitialisée.' : 'Apparence enregistrée.');
+    } catch (x) { modal({ icon: '⚠️', text: 'Image illisible.' }); }
+    btn.disabled = false; return;
+  }
   if (f.dataset.action === 'chapter-style') {
     e.preventDefault(); e.stopImmediatePropagation();
     const v = Object.fromEntries(new FormData(f)); delete v.photo; const btn = f.querySelector('button.pri'); btn.disabled = true;
@@ -207,11 +218,14 @@ views.chapitres = (id) => {
   const forms = Object.entries(by).sort().map(([k, g]) => { const st = S[k] || {}; return `<form class="card" data-action="chapter-style"><b dir="auto">${esc(g.c)}</b> <small>${esc(g.n)}</small><input type="hidden" name="niveau" value="${esc(g.n)}"><input type="hidden" name="chapter" value="${esc(g.c)}"><input type="hidden" name="image" value="${esc(st.image || '')}">${st.image ? `<img src="${esc(st.image)}" alt="" style="width:100%;max-height:90px;object-fit:cover;border-radius:8px">` : ''}<label>Couleur du fond<input type="color" name="color" value="${esc(st.color || '#0645d8')}"></label><label>Image de fond (facultatif)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>${st.image ? '<label class="chk"><input type="checkbox" name="noimg"> Retirer l’image</label>' : ''}<button class="pri">Enregistrer le style</button></form>`; }).join('');
   return _chap(id) + `<h2>Apparence des chapitres</h2><p><small>Choisissez la couleur ou une image de fond de chaque chapitre (onglet « Les cours »).</small></p>` + (forms || '<p>Aucun chapitre.</p>');
 };
+const ANIMS = [['float','Symboles flottants (par défaut)'],['drift','Motif qui défile'],['pulse','Halo qui pulse'],['shine','Reflet lumineux'],['wave','Dégradé ondulant'],['none','Aucune animation']];
 const _niv = views.niveau;
 views.niveau = (id) => {
   const l = data.cfg.niveaux.find((x) => x.id === decodeURIComponent(id || ''));
   const on = l && (l.bac !== undefined ? l.bac : /term|bac|3\s*as|ثالثة|بكالوريا/i.test(l.name));
-  return _niv(id) + (l ? `<form class="card" data-action="level-rename"><h3>Renommer le niveau</h3><input type="hidden" name="id" value="${esc(l.id)}"><label>Nouveau nom<input name="name" required maxlength="40" value="${esc(l.name)}"></label><small>Les cours, annonces, cours en ligne et couleurs de chapitres suivent automatiquement. Les anciens liens partagés de ce niveau ne marcheront plus.</small><button class="pri">Renommer</button></form><form class="card" data-action="level-opts"><h3>Options</h3><input type="hidden" name="id" value="${esc(l.id)}"><label class="chk"><input type="checkbox" name="bac" ${on ? 'checked' : ''}> Afficher l’onglet « Banque BAC » pour ce niveau</label><button class="pri">Enregistrer</button></form>` : '');
+  const st = (l && l.style) || {};
+  const sty = l ? `<form class="card" data-action="level-style"><h3>Apparence du module</h3><input type="hidden" name="id" value="${esc(l.id)}"><input type="hidden" name="image" value="${esc(st.image || '')}">${st.image ? `<img src="${esc(st.image)}" alt="" style="width:100%;max-height:110px;object-fit:cover;border-radius:10px">` : ''}<label>Couleur du fond<input type="color" name="color" value="${esc(st.color || '#0645d8')}"></label><label>Image de fond (facultatif)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>${st.image ? '<label class="chk"><input type="checkbox" name="noimg"> Retirer l’image</label>' : ''}<label>Animation<select name="anim">${ANIMS.map(([k, n]) => `<option value="${k}" ${(st.anim || 'float') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" name="reset"> Revenir à l’apparence par défaut</label><button class="pri">Enregistrer l’apparence</button></form>` : '';
+  return _niv(id) + sty + (l ? `<form class="card" data-action="level-rename"><h3>Renommer le niveau</h3><input type="hidden" name="id" value="${esc(l.id)}"><label>Nouveau nom<input name="name" required maxlength="40" value="${esc(l.name)}"></label><small>Les cours, annonces, cours en ligne et couleurs de chapitres suivent automatiquement. Les anciens liens partagés de ce niveau ne marcheront plus.</small><button class="pri">Renommer</button></form><form class="card" data-action="level-opts"><h3>Options</h3><input type="hidden" name="id" value="${esc(l.id)}"><label class="chk"><input type="checkbox" name="bac" ${on ? 'checked' : ''}> Afficher l’onglet « Banque BAC » pour ce niveau</label><button class="pri">Enregistrer</button></form>` : '');
 };
 views.parametres = () => {
   const c = data.cfg.contact || {};
