@@ -30,8 +30,8 @@ const DEFAUT = {
   script: '',
 };
 
-let cfgUrl = '';
-async function read() {
+let cfgUrl = '', lastGood = null;
+async function readOnce() {
   if (!cfgUrl) {
     const { blobs } = await list({ prefix: FILE });
     const b = blobs.find((x) => x.pathname === FILE);
@@ -39,12 +39,24 @@ async function read() {
     cfgUrl = b.url;
   }
   const r = await fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible.'); }
+  if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible (code ' + r.status + ').'); }
   const raw = await r.json();
   const c = { ...structuredClone(DEFAUT), ...raw };
   if (!Array.isArray(raw.inscs) && raw.insc) c.inscs = [{ id: 'main', ...raw.insc }];
   c.niveaux = c.niveaux.map((n) => (typeof n === 'string' ? { id: n, name: n, drive: [] } : n));
   return c;
+}
+// Lecture avec une nouvelle tentative ; en lecture seule (soft), on sert la dernière version connue plutôt qu'une erreur.
+async function read(soft) {
+  try {
+    let c;
+    try { c = await readOnce(); } catch (e) { await new Promise((r) => setTimeout(r, 400)); c = await readOnce(); }
+    lastGood = c;
+    return structuredClone(c);
+  } catch (e) {
+    if (soft && lastGood) return structuredClone(lastGood);
+    throw e;
+  }
 }
 
 const write = (c) => put(FILE, JSON.stringify(c), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
@@ -186,7 +198,7 @@ function apply(c, d) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', req.method === 'GET' && !(req.query && req.query.fresh) ? 'public, s-maxage=20, stale-while-revalidate=300' : 'no-store');
   try {
-    if (req.method === 'GET') return res.status(200).json(await read());
+    if (req.method === 'GET') return res.status(200).json(await read(true));
     if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée.' });
     if (!isAdmin(req)) {
       await new Promise((r) => setTimeout(r, 600));

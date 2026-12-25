@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   const id = String((req.query && req.query.f) || '').slice(0, 40);
   const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
   let f = null;
-  try { f = (await cfg.read()).formations.find((x) => x.id === id) || null; } catch (e) { /* aperçu par défaut */ }
+  try { f = (await cfg.read(true)).formations.find((x) => x.id === id) || null; } catch (e) { /* aperçu par défaut */ }
   const title = f ? f.title : 'Tahar Learning';
   const bits = f ? [f.price && 'Tarif : ' + f.price, f.level && 'Niveau : ' + f.level, f.duration && 'Durée : ' + f.duration, f.degree === 'oui' && 'Diplômante'].filter(Boolean).join(' · ') : '';
   const desc = ((bits ? bits + ' — ' : '') + (f ? String(f.desc || '').replace(/\s+/g, ' ') : 'Cours et formations de mathématiques')).slice(0, 220);

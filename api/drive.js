@@ -5,7 +5,7 @@ const cfg = require('./config');
 module.exports = async (req, res) => {
   const fresh = !!(req.query && req.query.fresh);
   try {
-    const c = await cfg.read();
+    const c = await cfg.read(true);
     if (!c.script) { res.setHeader('Cache-Control', 'public, s-maxage=30'); return res.status(200).json([]); }
     const r = await fetch(c.script, { redirect: 'follow' });
     if (!r.ok) throw new Error('script');
