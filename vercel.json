@@ -46,6 +46,10 @@
     {
       "source": "/f/:id",
       "destination": "/api/share?f=:id"
+    },
+    {
+      "source": "/googlefcca91b5878b6a8e.html",
+      "destination": "/api/gverify"
     }
   ]
 }

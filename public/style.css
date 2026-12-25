@@ -301,3 +301,21 @@ button:not(:disabled):active,.btn:active{transform:translateY(0) scale(.98);box-
 @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Page liste des formations */
+.fhero{background:linear-gradient(135deg,#0645d8,#7b3fe4);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:14px;box-shadow:var(--sh2)}.fhero h1{margin:0 0 4px;color:#fff}.fhero p{margin:0;opacity:.92}
+.ffilter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.ffilter::-webkit-scrollbar{display:none}
+.ffilter button{width:auto;flex:none;border-radius:99px;padding:6px 16px;min-height:40px;font-weight:700;background:#fff}.ffilter button b{background:#eef3ff;color:var(--p);border-radius:99px;padding:0 8px;margin-inline-start:4px}
+.ffilter button.on{background:var(--p);color:#fff;border-color:var(--p)}.ffilter button.on b{background:#ffffff33;color:#fff}
+.fgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.fcard[hidden]{display:none}
+.fcover{position:relative;display:block;overflow:hidden}.fcover .fimg{transition:transform .5s var(--ease)}.fcard:hover .fcover .fimg{transform:scale(1.05)}
+.ptag{position:absolute;inset-inline-end:10px;bottom:10px;background:#fffffff2;color:var(--c);border-radius:10px;padding:4px 12px;font-weight:800;box-shadow:var(--sh1)}
+.fcard{border-top:4px solid var(--c);animation:rise .5s var(--ease) both}.fcard:nth-child(2){animation-delay:.07s}.fcard:nth-child(3){animation-delay:.14s}.fcard:nth-child(n+4){animation-delay:.2s}
+.fcard .fbody{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px;flex:1}.fcard h3{margin:0;font-size:1.12rem}
+.fmeta{display:flex;flex-wrap:wrap;gap:6px}.fm{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:8px;padding:2px 8px;font-size:.85rem;font-weight:700}.fm .ic{width:15px;height:15px;margin:0;color:var(--c)}
+.fdsc{margin:0;color:var(--m);font-size:.93rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fwhen{display:flex;align-items:center;gap:4px}.fwhen .ic{width:15px;height:15px;margin:0}
+.fplaces small{display:block;margin-top:3px}.fbar{height:6px;background:#e9eefb;border-radius:9px;overflow:hidden}.fbar i{display:block;height:100%;background:linear-gradient(90deg,#12a150,var(--c));border-radius:9px}
+.fcard .fact{margin:auto 0 0;padding-top:4px}.fcard .fact .btn{display:block;text-align:center}
+.badges .pill{display:inline-flex;align-items:center;gap:4px}.badges .pill .ic{width:14px;height:14px;margin:0}
