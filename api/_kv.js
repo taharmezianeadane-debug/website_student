@@ -11,6 +11,7 @@ async function cmd(...args) {
 }
 const get = (k) => cmd('GET', k);
 const set = (k, v) => cmd('SET', k, v);
+const del = (k) => cmd('DEL', k);
 const hset = (h, f, v) => cmd('HSET', h, f, v);
 const hdel = (h, f) => cmd('HDEL', h, f);
 async function hall(h) { // { champ: valeur }
@@ -19,4 +20,4 @@ async function hall(h) { // { champ: valeur }
   for (let i = 0; i < a.length; i += 2) o[a[i]] = a[i + 1];
   return o;
 }
-module.exports = { enabled, get, set, hset, hdel, hall };
+module.exports = { enabled, get, set, del, hset, hdel, hall };

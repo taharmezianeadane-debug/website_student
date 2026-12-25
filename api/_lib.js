@@ -1,10 +1,12 @@
 const crypto = require('crypto');
 const { list, put } = require('@vercel/blob');
+const kv = require('./_kv');
 
 const INDEX = 'index.json';
 
 let indexUrl = '';
 async function readIndex() {
+  if (kv.enabled()) { const r = await kv.get('tl:index'); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; }
   if (!indexUrl) {
     const { blobs } = await list({ prefix: INDEX });
     const b = blobs.find((x) => x.pathname === INDEX);
@@ -18,6 +20,7 @@ async function readIndex() {
 }
 
 async function writeIndex(items) {
+  if (kv.enabled()) return kv.set('tl:index', JSON.stringify(items));
   await put(INDEX, JSON.stringify(items), {
     access: 'public',
     addRandomSuffix: false,

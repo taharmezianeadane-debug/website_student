@@ -1,4 +1,5 @@
 const { put, del } = require('@vercel/blob');
+const kv = require('./_kv');
 const { readIndex, writeIndex, isAdmin, readBody } = require('./_lib');
 
 const ALLOWED = {
@@ -42,6 +43,7 @@ module.exports = async (req, res) => {
         if (!IMG[x]) return res.status(400).json({ error: 'Image JPG, PNG ou WEBP uniquement.' });
         const img = await readBody(req);
         if (!img.length) return res.status(400).json({ error: 'Image vide.' });
+        if (kv.enabled()) { const iid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await kv.set('tl:img:' + iid, JSON.stringify({ ct: IMG[x], b: img.toString('base64') })); return res.status(201).json({ ok: true, url: 'https://' + (req.headers['x-forwarded-host'] || req.headers.host) + '/api/img?id=' + iid }); }
         const b = await put(`images/${Date.now().toString(36)}-${slug(fn)}`, img, { access: 'public', addRandomSuffix: false, contentType: IMG[x] });
         return res.status(201).json({ ok: true, url: b.url });
       }
@@ -61,7 +63,7 @@ module.exports = async (req, res) => {
       if (!body.length) return res.status(400).json({ error: 'Fichier vide.' });
 
       const id = Date.now().toString(36);
-      const blob = await put(`sujets/${id}-${slug(filename)}`, body, {
+      const blob = kv.enabled() ? await (async () => { await kv.set('tl:img:f' + id, JSON.stringify({ ct: ALLOWED[ext], b: body.toString('base64') })); return { url: '/api/img?id=f' + id, pathname: 'f' + id }; })() : await put(`sujets/${id}-${slug(filename)}`, body, {
         access: 'public',
         addRandomSuffix: false,
         contentType: ALLOWED[ext],
@@ -90,7 +92,7 @@ module.exports = async (req, res) => {
       const items = await readIndex();
       const item = items.find((i) => i.id === id);
       if (!item) return res.status(404).json({ error: 'Introuvable.' });
-      await del(item.url);
+      if (kv.enabled() && String(item.url).startsWith('/api/img')) await kv.del('tl:img:' + item.pathname); else await del(item.url);
       await writeIndex(items.filter((i) => i.id !== id));
       return res.status(200).json({ ok: true });
     }
