@@ -30,7 +30,7 @@ const DEFAUT = {
   script: '',
 };
 
-let cfgUrl = '', lastGood = null;
+let cfgUrl = '', lastGood = null, lastAt = 0;
 async function readOnce() {
   if (!cfgUrl) {
     const { blobs } = await list({ prefix: FILE });
@@ -48,10 +48,11 @@ async function readOnce() {
 }
 // Lecture avec une nouvelle tentative ; en lecture seule (soft), on sert la dernière version connue plutôt qu'une erreur.
 async function read(soft) {
+  if (soft && lastGood && Date.now() - lastAt < 15000) return structuredClone(lastGood); // lectures publiques : 15 s en mémoire, moins d'appels au stockage
   try {
     let c;
     try { c = await readOnce(); } catch (e) { await new Promise((r) => setTimeout(r, 400)); c = await readOnce(); }
-    lastGood = c;
+    lastGood = c; lastAt = Date.now();
     return structuredClone(c);
   } catch (e) {
     if (soft && lastGood) return structuredClone(lastGood);
@@ -209,6 +210,7 @@ module.exports = async (req, res) => {
     const error = apply(c, d);
     if (error) return res.status(400).json({ error });
     await write(c);
+    lastGood = c; lastAt = Date.now();
     res.status(200).json(c);
   } catch (e) {
     console.error(e);
