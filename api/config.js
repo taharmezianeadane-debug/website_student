@@ -1,5 +1,6 @@
 const { list, put } = require('@vercel/blob');
 const { isAdmin, readBody } = require('./_lib');
+const kv = require('./_kv');
 
 const FILE = 'config.json';
 const E = 'Fonction exponentielle';
@@ -31,20 +32,33 @@ const DEFAUT = {
 };
 
 let cfgUrl = '', lastGood = null, lastAt = 0;
-async function readOnce() {
-  if (!cfgUrl) {
-    const { blobs } = await list({ prefix: FILE });
-    const b = blobs.find((x) => x.pathname === FILE);
-    if (!b) return structuredClone(DEFAUT);
-    cfgUrl = b.url;
+let migTried = false;
+async function readKV() {
+  const raw = await kv.get('tl:config');
+  if (raw) return JSON.parse(raw);
+  if (!migTried) { // première utilisation : on récupère l'ancienne config Blob si elle est encore lisible
+    migTried = true;
+    try { const old = await readBlob(); await kv.set('tl:config', JSON.stringify(old)); return old; } catch (e) { /* Blob bloqué : config par défaut */ }
   }
-  const r = await fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible (code ' + r.status + ').'); }
-  const raw = await r.json();
+  return structuredClone(DEFAUT);
+}
+async function readOnce() {
+  const raw = kv.enabled() ? await readKV() : await readBlob();
   const c = { ...structuredClone(DEFAUT), ...raw };
   if (!Array.isArray(raw.inscs) && raw.insc) c.inscs = [{ id: 'main', ...raw.insc }];
   c.niveaux = c.niveaux.map((n) => (typeof n === 'string' ? { id: n, name: n, drive: [] } : n));
   return c;
+}
+async function readBlob() {
+  if (!cfgUrl) {
+    const { blobs } = await list({ prefix: FILE });
+    const b = blobs.find((x) => x.pathname === FILE);
+    if (!b) return {};
+    cfgUrl = b.url;
+  }
+  const r = await fetch(cfgUrl + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) { cfgUrl = ''; throw new Error('Lecture impossible (code ' + r.status + ').'); }
+  return r.json();
 }
 // Lecture avec une nouvelle tentative ; en lecture seule (soft), on sert la dernière version connue plutôt qu'une erreur.
 async function read(soft) {
@@ -60,7 +74,11 @@ async function read(soft) {
   }
 }
 
-const write = (c) => { lastAt = 0; return put(FILE, JSON.stringify(c), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 }); };
+const write = (c) => {
+  lastAt = 0;
+  if (kv.enabled()) return kv.set('tl:config', JSON.stringify(c));
+  return put(FILE, JSON.stringify(c), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+};
 const clean = (v, n) => String(v || '').trim().slice(0, n);
 const folders = (v) => (String(v || '').match(/[-\w]{20,}/g) || []).slice(0, 10);
 
@@ -167,6 +185,13 @@ function apply(c, d) {
     c.formations.forEach((f) => { if (f.level === old) f.level = name; });
     const cs = {}; Object.keys(c.chapStyle || {}).forEach((k) => { cs[k.startsWith(old + '||') ? name + k.slice(old.length) : k] = c.chapStyle[k]; }); c.chapStyle = cs;
     if (c.counts && old in c.counts) { c.counts[name] = (c.counts[name] || 0) + c.counts[old]; delete c.counts[old]; }
+  } else if (d.action === 'config-restore') {
+    const o = d.data;
+    if (!o || typeof o !== 'object' || !Array.isArray(o.niveaux)) return 'Fichier de sauvegarde invalide.';
+    ['niveaux', 'annonces', 'hidden', 'meets', 'items', 'formations'].forEach((k) => { if (Array.isArray(o[k])) c[k] = o[k]; });
+    ['meta', 'chapStyle', 'contact'].forEach((k) => { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) c[k] = o[k]; });
+    if (typeof o.script === 'string') c.script = o.script.slice(0, 400);
+    if (Array.isArray(o.inscs)) c.inscs = o.inscs; else if (o.insc && typeof o.insc === 'object') c.inscs = [{ id: 'main', ...o.insc }];
   } else if (d.action === 'level-style') {
     const n = c.niveaux.find((x) => x.id === d.id);
     if (!n) return 'Niveau introuvable.';

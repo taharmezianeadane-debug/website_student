@@ -249,7 +249,7 @@ $('app').addEventListener('click', async (e) => {
   toast(ids.length + ' contenu(s) mis à jour.');
 });
 const _par2 = views.parametres;
-views.parametres = (id) => _par2(id) + '<h2>Sauvegarde</h2><p><small>Télécharge tous vos réglages (niveaux, annonces, formations, styles).</small></p><p><button id="backup">Télécharger la sauvegarde</button></p>';
+views.parametres = (id) => _par2(id) + '<h2>Sauvegarde</h2><p><small>Télécharge tous vos réglages (niveaux, annonces, formations, styles).</small></p><p><button id="backup">Télécharger la sauvegarde</button></p><h2>Restaurer</h2><p><small>Recharge un fichier de sauvegarde (.json) téléchargé auparavant. Cela remplace les niveaux, annonces, formations et styles actuels.</small></p><p><input type="file" id="restoref" accept="application/json,.json"></p>';
 $('app').addEventListener('click', (e) => {
   if (e.target.id !== 'backup') return;
   const u = URL.createObjectURL(new Blob([JSON.stringify(data.cfg, null, 2)], { type: 'application/json' }));
@@ -278,3 +278,12 @@ async function sessAct(body) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-sess]'); if (b) sessAct({ action: 'sessions', id: b.dataset.rid, delta: Number(b.dataset.sess) }); });
 document.addEventListener('change', (e) => { const i = e.target.closest('[data-lim]'); if (i) sessAct({ action: 'limit', id: i.dataset.lim, limit: Number(i.value) || 0 }); });
+
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'restoref' || !e.target.files[0]) return;
+  try {
+    const obj = JSON.parse(await e.target.files[0].text());
+    if (!await modal({ icon: '♻️', title: 'Restaurer la sauvegarde ?', text: 'Les réglages actuels seront remplacés.', ok: 'Restaurer', cancel: 'Annuler' })) { e.target.value = ''; return; }
+    await config({ action: 'config-restore', data: obj }); toast('Sauvegarde restaurée.');
+  } catch (x) { modal({ icon: '⚠️', text: 'Fichier de sauvegarde illisible.' }); }
+});

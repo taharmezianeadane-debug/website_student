@@ -1,9 +1,10 @@
 const crypto = require('crypto');
 const { list, put, del } = require('@vercel/blob');
 const cfg = require('./config');
+const kv = require('./_kv');
 const { isAdmin, readBody } = require('./_lib');
 
-const key = () => crypto.createHash('sha256').update('tl:' + (process.env.BLOB_READ_WRITE_TOKEN || process.env.ADMIN_PASSWORD || '')).digest();
+const key = () => crypto.createHash('sha256').update('tl:' + (kv.enabled() ? (process.env.ADMIN_PASSWORD || '') : (process.env.BLOB_READ_WRITE_TOKEN || process.env.ADMIN_PASSWORD || ''))).digest();
 function enc(o) {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key(), iv);
   const x = Buffer.concat([c.update(JSON.stringify(o), 'utf8'), c.final()]);
@@ -16,6 +17,11 @@ function dec(s) {
 }
 async function all() {
   const out = [];
+  if (kv.enabled()) {
+    const h = await kv.hall('tl:insc');
+    for (const [id, t] of Object.entries(h)) { try { out.push({ ...dec(String(t).trim()), _path: id, _url: id }); } catch (e) { /* illisible */ } }
+    return out;
+  }
   let cursor;
   do {
     const r = await list({ prefix: 'insc/', cursor, limit: 1000 });
@@ -29,6 +35,8 @@ async function all() {
   } while (cursor);
   return out;
 }
+const saveRec = (r) => kv.enabled() ? kv.hset('tl:insc', r._path, enc(strip(r))) : put(r._path, enc(strip(r)), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' });
+const delRec = (r) => kv.enabled() ? kv.hdel('tl:insc', r._path) : del(r._url);
 async function recount(rs) {
   const counts = {};
   rs.filter((r) => r.status !== 'refuse').forEach((r) => { counts[r.target] = (counts[r.target] || 0) + 1; });
@@ -75,13 +83,13 @@ module.exports = async (req, res) => {
         let mail = null;
         if (reached && !r.notified) { mail = await sendMail(r.email, 'Tahar Learning — séances terminées / انتهاء الحصص', mailText(r, r.sessions, lim)); r.notified = mail === 'sent'; }
         if (!reached) r.notified = false;
-        await put(r._path, enc(strip(r)), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' });
+        await saveRec(r);
         return res.status(200).json({ ok: true, sessions: r.sessions || 0, limit: lim, reached, mail, notified: !!r.notified });
       }
-      if (d.action === 'delete') { await del(r._url); rs.splice(rs.indexOf(r), 1); }
+      if (d.action === 'delete') { await delRec(r); rs.splice(rs.indexOf(r), 1); }
       else if (d.action === 'status' && ['nouveau', 'accepte', 'refuse'].includes(d.status)) {
         r.status = d.status;
-        await put(r._path, enc(strip(r)), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' });
+        await saveRec(r);
       } else return res.status(400).json({ error: 'Action invalide.' });
       await recount(rs);
       return res.status(200).json({ ok: true });
@@ -116,7 +124,7 @@ module.exports = async (req, res) => {
     }
     const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
     const rec = { id, created: new Date().toISOString(), name, phone, email, parent: str(d.parent, 80), message: str(d.message, 500), target, targetLabel: label, kind, form: I.id, formTitle: I.title || '', status: 'nouveau' };
-    await put('insc/' + id + '.enc', enc(rec), { access: 'public', addRandomSuffix: true, contentType: 'text/plain' });
+    if (kv.enabled()) await kv.hset('tl:insc', id, enc(rec)); else await put('insc/' + id + '.enc', enc(rec), { access: 'public', addRandomSuffix: true, contentType: 'text/plain' });
     rs.push(rec);
     await recount(rs);
     return res.status(201).json({ ok: true });
