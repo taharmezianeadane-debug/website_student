@@ -60,7 +60,7 @@ async function read(soft) {
   }
 }
 
-const write = (c) => put(FILE, JSON.stringify(c), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+const write = (c) => { lastAt = 0; return put(FILE, JSON.stringify(c), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 }); };
 const clean = (v, n) => String(v || '').trim().slice(0, n);
 const folders = (v) => (String(v || '').match(/[-\w]{20,}/g) || []).slice(0, 10);
 
