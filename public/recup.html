@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Récupération des réglages</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:560px;margin:30px auto;padding:0 16px;color:#061150}button{font:inherit;font-weight:700;background:#0645d8;color:#fff;border:0;border-radius:12px;padding:14px 22px;width:100%;min-height:52px;cursor:pointer}.box{background:#f6f8fd;border:1px solid #e3e8f4;border-radius:14px;padding:14px 16px;margin:14px 0}</style></head>
+<body>
+<h1>Récupération des réglages</h1>
+<div id="r" class="box">Recherche…</div>
+<button id="dl" hidden>Télécharger sauvegarde.json</button>
+<script>
+var raw=null;try{raw=localStorage.getItem('tl_cfg')}catch(e){}
+var r=document.getElementById('r'),b=document.getElementById('dl');
+if(!raw){r.textContent="Aucune copie trouvée dans ce navigateur. Essaie avec le navigateur ou l'appareil que tu utilises d'habitude pour voir le site (téléphone compris).";}
+else{
+  try{var c=JSON.parse(raw);r.innerHTML='Copie trouvée : <b>'+(c.niveaux||[]).length+' niveau(x)</b>, <b>'+(c.annonces||[]).length+' annonce(s)</b>, <b>'+(c.formations||[]).length+' formation(s)</b>, <b>'+(c.meets||[]).length+' cours en ligne</b>.';b.hidden=false;
+  b.onclick=function(){var u=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));var a=document.createElement('a');a.href=u;a.download='sauvegarde.json';document.body.appendChild(a);a.click();};
+  }catch(e){r.textContent='Copie illisible.';}
+}
+</script></body></html>
