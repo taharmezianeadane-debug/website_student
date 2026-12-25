@@ -211,7 +211,7 @@ const _niv = views.niveau;
 views.niveau = (id) => {
   const l = data.cfg.niveaux.find((x) => x.id === decodeURIComponent(id || ''));
   const on = l && (l.bac !== undefined ? l.bac : /term|bac|3\s*as|ثالثة|بكالوريا/i.test(l.name));
-  return _niv(id) + (l ? `<form class="card" data-action="level-opts"><h3>Options</h3><input type="hidden" name="id" value="${esc(l.id)}"><label class="chk"><input type="checkbox" name="bac" ${on ? 'checked' : ''}> Afficher l’onglet « Banque BAC » pour ce niveau</label><button class="pri">Enregistrer</button></form>` : '');
+  return _niv(id) + (l ? `<form class="card" data-action="level-rename"><h3>Renommer le niveau</h3><input type="hidden" name="id" value="${esc(l.id)}"><label>Nouveau nom<input name="name" required maxlength="40" value="${esc(l.name)}"></label><small>Les cours, annonces, cours en ligne et couleurs de chapitres suivent automatiquement. Les anciens liens partagés de ce niveau ne marcheront plus.</small><button class="pri">Renommer</button></form><form class="card" data-action="level-opts"><h3>Options</h3><input type="hidden" name="id" value="${esc(l.id)}"><label class="chk"><input type="checkbox" name="bac" ${on ? 'checked' : ''}> Afficher l’onglet « Banque BAC » pour ce niveau</label><button class="pri">Enregistrer</button></form>` : '');
 };
 views.parametres = () => {
   const c = data.cfg.contact || {};

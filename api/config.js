@@ -139,6 +139,21 @@ function apply(c, d) {
     if (old && JSON.stringify(old.news || []) === JSON.stringify(f.news)) f.newsAt = old.newsAt; else f.newsAt = f.news.length ? new Date().toISOString() : '';
     if (!old) f.newsAt = f.news.length ? new Date().toISOString() : '';
     if (old) Object.assign(old, f); else c.formations = [{ id, created: new Date().toISOString(), ...f }, ...c.formations].slice(0, 100);
+  } else if (d.action === 'level-rename') {
+    const n = c.niveaux.find((x) => x.id === d.id);
+    const name = clean(d.name, 40);
+    if (!n) return 'Niveau introuvable.';
+    if (!name) return 'Le nom ne peut pas être vide.';
+    if (c.niveaux.some((x) => x.id !== n.id && x.name.toLowerCase() === name.toLowerCase())) return 'Un niveau porte déjà ce nom.';
+    const old = n.name;
+    if (old === name) return null;
+    if (n.bac === undefined) n.bac = /term|bac|3\s*as|ثالثة|بكالوريا/i.test(old); // garde l'onglet BAC tel qu'il était
+    n.name = name;
+    const sw = (o) => { if (o && o.niveau === old) o.niveau = name; };
+    c.annonces.forEach(sw); c.meets.forEach(sw); c.items.forEach(sw); Object.values(c.meta || {}).forEach(sw);
+    c.formations.forEach((f) => { if (f.level === old) f.level = name; });
+    const cs = {}; Object.keys(c.chapStyle || {}).forEach((k) => { cs[k.startsWith(old + '||') ? name + k.slice(old.length) : k] = c.chapStyle[k]; }); c.chapStyle = cs;
+    if (c.counts && old in c.counts) { c.counts[name] = (c.counts[name] || 0) + c.counts[old]; delete c.counts[old]; }
   } else if (d.action === 'level-opts') {
     const n = c.niveaux.find((x) => x.id === d.id);
     if (!n) return 'Niveau introuvable.';
